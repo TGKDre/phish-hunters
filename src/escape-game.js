@@ -5,7 +5,12 @@
    code, the colour order on the keypad, where the badge, phone and USB drive are, which visitor shows up, which scam
    Riley brings you, which phishing email lands, the answer order, and a fake "override code" left as bait.
    Optional good habits: shred the password note, shred a binned customer list, report a QR "free lunch" flyer,
-   hang up on fake Microsoft support, deny a surprise Okta push. */
+   hang up on fake Microsoft support, deny a surprise Okta push.
+   Interactive traps: Casey's PC accepts the sticky-note password (then reprimands you, +30 s), the IT room patch
+   panel cables unplug and replug with an outage warning, and the found USB in the TV shows a malware face.
+   The Northwind Formula: five achievements (Curious Mindset, Scoreboards, G.A.S., Givers Not Takers, Our Purpose),
+   one of them the focus each month (focusOf). They are saved in the browser only and never change the score.
+   Sound comes from escape-audio.js (SND), synthesised in the browser. */
 const COL={orange:'#f28726',red:'#e0483b',blue:'#3352d6',teal:'#1a9e94',purple:'#7a3db8'};
 const BASE=['orange','red','blue','teal','purple'];
 const SITES=[{city:'Dayton, OH',tv:'DAYTON · SUNNY',temp:'78°',short:'Dayton'},{city:'Tulsa, OK',tv:'TULSA · CLEAR',temp:'64°',short:'Tulsa'},
@@ -13,7 +18,7 @@ const SITES=[{city:'Dayton, OH',tv:'DAYTON · SUNNY',temp:'78°',short:'Dayton'}
 const fillSite=o=>JSON.parse(JSON.stringify(o).replace(/\{site\}/g,G.v.site.short).replace(/\{other\}/g,G.v.other.short));
 let ORDER=[...BASE];
 const HABITS=5;
-const ITEMS={badge:{name:'Your badge',desc:'My badge. Opens the office door.'},phone:{name:'Your phone',desc:'My phone, with Okta Verify on it.'},
+const ITEMS={badge:{name:'Your badge',desc:'My Northwind badge. Opens the office door.'},phone:{name:'Your phone',desc:'My phone, with Okta Verify on it.'},
  usb:{name:'USB drive',desc:'A found USB drive marked “Q4 BONUSES”. Not plugging this into anything.'},sticky:{name:'Sticky note',desc:'Casey’s password on a sticky note. This should not exist.'},
  printout:{name:'Customer list',desc:'A printed customer list someone threw in the trash. It needs shredding.'}};
 const QUIP={badge:'Not a badge reader.',phone:'Nothing here to scan or sign in to.',sticky:'That note belongs in the shredder.',usb:'Not here. Found devices go to IT, unplugged.',printout:'That needs shredding, not leaving around.'};
@@ -79,11 +84,29 @@ const AIS=[
   lesson:'AI makes phishing look polished and personal. Judge the sender, the link and the request, not the grammar.'}];
 const USBSPOTS=[{k:'lobby',room:'lobby',x:470,y:452,w:'on the lobby floor, in front of reception',near:'in the lobby'},{k:'office',room:'office',x:296,y:454,w:'on the office floor, between the two desks',near:'in the office'},{k:'breakroom',room:'breakroom',x:236,y:456,w:'on the break room floor, under the TV',near:'in the break room'}];
 
+/* the patch panel in the IT room: each cable is a system somebody needs */
+const CABLES=[{n:'Wi-Fi',c:'#3352d6',w:'Everyone on Wi-Fi just dropped, including the warehouse scanners.'},{n:'Desk phones',c:'#f4c542',w:'Every desk phone in the building just went silent.'},
+ {n:'Business Central',c:'#3352d6',w:'Orders, invoices and month-end close just lost their connection to Business Central.'},{n:'Salesforce',c:'#4fd18b',w:'The service team just lost Salesforce in the middle of customer calls.'},
+ {n:'Printers',c:'#3352d6',w:'Every print job in the building just stalled. Somebody’s delivery paperwork is stuck.'},{n:'Okta sign-in',c:'#e0483b',w:'Nobody can sign in to anything right now. Okta can’t be reached.'},
+ {n:'Cameras',c:'#3352d6',w:'The security cameras just went dark. During a security incident.'},{n:'Internet',c:'#f4c542',w:'The whole office is offline. Email, Teams, everything.'}];
+/* Casey's password, as written on the sticky note. The game lets you type it in, then calls you out for it. */
+const CASEYPW='Summer2026!';
+/* The Northwind Formula and our purpose. Each run can earn any of the five; each month one is the focus. */
+const VALUES=[
+ {id:'curious',mark:'?',name:'Curious Mindset',how:'Explore 20 different things around the building.',got:'Explored 20 different things. Curiosity is how you notice what’s off.'},
+ {id:'scoreboards',mark:'#1',name:'Scoreboards',how:'Escape in under 4:00 without a hint.',got:'Escaped in under 4 minutes with no hints. A number worth putting on the board.'},
+ {id:'gas',mark:'!',name:'Give a Sh*t',how:'Protect customer data: shred the customer list someone binned, and stop Sam pasting customers into an unapproved AI.',got:'Kept customer data safe twice. You care about the people we work for.'},
+ {id:'givers',mark:'+',name:'Givers Not Takers',how:'Give the “Q4 BONUSES” drive to IT without plugging it in, and shred Casey’s password without using it.',got:'Handed over the bonus drive unopened and shredded a password you could have used. Giving, not taking.'},
+ {id:'purpose',mark:'↑',name:'Our Purpose',how:'Beat your own best escape time.',got:'Beat your own best time. Tomorrow better than yesterday.'}];
+const PURPOSE='Make tomorrow better than yesterday.';
+const monthNow=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+const focusOf=(d=new Date())=>VALUES[(d.getFullYear()*12+d.getMonth())%VALUES.length];
+
 function setup(seed){rnd=mulberry(seed);ORDER=shuf(BASE);const code=Object.fromEntries(ORDER.map(c=>[c,String(Math.floor(rnd()*10))]));
  let decoy;do{decoy=Array.from({length:BASE.length},()=>String(Math.floor(rnd()*10))).join('')}while(decoy===ORDER.map(c=>code[c]).join(''));
  const site=pick(SITES);G.code=code;G.v={site,other:pick(SITES.filter(s=>s!==site)),ai:pick(AIS),visitor:pick(VISITORS),fin:pick(FINANCE),phish:pick(PHISHES),legit:shuf(LEGITS).slice(0,2),badge:pick(['tray','plant','monitor']),phone:pick(['drawer','papers']),usb:pick(USBSPOTS),decoy,okta:10+Math.floor(rnd()*89)}}
 function newGame(seed){clearInterval(G.tick);Object.assign(G,{st:'intro',scene:'lobby',x:480,face:1,inv:[],sel:null,f:{},dig:{},run:null,
- pen:0,wpen:0,wrong:0,hints:0,hintLv:{},habits:{},t0:0,tick:null,busy:false,lessons:[]});setup(seed)}
+ pen:0,wpen:0,wrong:0,hints:0,hintLv:{},habits:{},t0:0,tick:null,busy:false,lessons:[],cab:{},seen:new Set(),ach:{},cpw:0,bell:0});setup(seed)}
 const elapsed=()=>G.t0?(Date.now()-G.t0)/1000+G.pen:0;
 const says=t=>()=>say(t);
 const usbArt=s=>`<g transform="translate(${s.x} ${s.y}) scale(1.45)"><ellipse cx="15" cy="12" rx="20" ry="3" fill="#000" opacity=".22"/><g transform="translate(36 -6)"><path class="glint" d="M0-6 1.5-1.5 6 0 1.5 1.5 0 6-1.5 1.5-6 0-1.5-1.5Z" fill="#fff" stroke="#f2c14e" stroke-width=".8"/></g><rect width="30" height="11" rx="3" fill="#e0483b"/><rect x="28" y="2" width="10" height="7" rx="1" fill="#c5ccd2"/><rect x="3" y="2" width="10" height="7" rx="1" fill="#fff" opacity=".7"/><text x="8" y="7.5" font-size="5" font-weight="800" fill="#e0483b" text-anchor="middle" ${AF}>Q4</text><circle cx="-3" cy="5" r="4" fill="none" stroke="#9aa3ab" stroke-width="1.5"/></g>`;
@@ -110,7 +133,7 @@ const SC={
    {label:'Lost and found tray',x:422,y:270,w:74,h:32,walk:460,act:tray},
    {label:'Reception computer',x:578,y:244,w:64,h:50,walk:610,port:'the reception computer',act:receptionPC},
    {label:'Visitor log',x:554,y:276,w:66,h:24,walk:590,act:()=>inspect({title:'Visitor log',art:`<div class="paper"><b>VISITOR POLICY</b><p>All visitors sign in here, wear a visitor badge and wait for their Northwind contact.</p><p>Employees never badge in, or hold a door for, anyone they can’t vouch for. That includes inspectors, contractors and delivery drivers.</p><p class="hand">8:02 Lakeside Paper, J. Pike<br>9:15 Copier repair</p></div>`,text:'The front desk sign-in book.'})},
-   {label:'Desk bell',x:622,y:280,w:34,h:22,walk:620,act:says('Ding! Nobody’s at reception. Everyone’s busy with the lockdown.')},
+   {label:'Desk bell',x:622,y:280,w:34,h:22,walk:620,act:deskBell},
    {label:'Clock',x:736,y:76,w:48,h:48,walk:740,act:says('9:41. Same as every phone screenshot ever.')},
    {label:'Poster',x:688,y:160,w:80,h:112,walk:720,act:()=>inspect({title:'Poster: Report it',art:`<div class="paper"><b style="color:#f28726">REPORT IT</b><p>Suspicious email? Use the <b>Report</b> button in Outlook.</p><p>Clicked something? Tell IT right away.</p><p>Nobody gets in trouble for reporting.</p></div>`,text:'Pinned up by IT.'})},
    {label:'Office',x:794,y:178,w:120,h:254,walk:790,door:'r',act:officeDoor,use:it=>it==='badge'&&(officeDoor(),true)},
@@ -128,19 +151,19 @@ const SC={
    {label:'Marker tray',x:740,y:240,w:130,h:16,walk:800,act:says('Three markers. Two of them are dry. Classic.')},
    {label:'Casey’s chair',x:88,y:332,w:56,h:98,walk:120,act:says('Casey’s chair. Still spinning a little.')},
    {label:'Pen cup',x:76,y:276,w:24,h:44,walk:110,act:says('Pens, a highlighter and a charging cable. Just a cable, thankfully.')},
-   {label:'Casey’s computer',x:100,y:226,w:100,h:84,walk:170,port:'Casey’s computer',act:says('Locked. Casey hit Windows+L before stepping away. Good habit.')},
-   {label:'Sticky note',x:200,y:222,w:42,h:40,walk:230,show:()=>!G.f.sticky,act:()=>inspect({title:'Sticky note on Casey’s monitor',art:`<div class="paper pink"><p class="hand">Okta pw:<br>Summer2026!</p></div>`,text:'Casey’s password, out where anyone walking by can read it.',actions:[{t:'Take it',fn:()=>{G.f.sticky=1;give('sticky');say('This needs to be destroyed, and Casey needs a new password.')}}]})},
-   {label:'Casey’s keyboard',x:118,y:304,w:92,h:14,walk:170,act:says('Typing on someone else’s computer? Not even as a joke.')},
+   {label:'Casey’s computer',x:100,y:226,w:100,h:84,walk:170,port:'Casey’s computer',act:caseyPC},
+   {label:'Sticky note',x:200,y:222,w:42,h:40,walk:230,show:()=>!G.f.sticky,act:()=>inspect({title:'Sticky note on Casey’s monitor',art:`<div class="paper pink"><p class="hand">Okta pw:<br>${CASEYPW}</p></div>`,text:'Casey’s password, out where anyone walking by can read it.',actions:[{t:'Take it',fn:()=>{G.f.sticky=1;give('sticky');say('This needs to be destroyed, and Casey needs a new password.')}}]})},
+   {label:'Casey’s keyboard',x:118,y:304,w:92,h:14,walk:170,act:caseyPC},
    {label:'Photo frame',x:248,y:286,w:38,h:34,walk:260,act:says('Casey’s family at the beach. Cute. Also exactly what scammers study to guess security questions.')},
    {label:'Your chair',x:470,y:332,w:60,h:98,walk:500,act:says('My chair. It squeaks. I’ve made peace with it.')},
    {label:'Your keyboard',x:454,y:304,w:92,h:14,walk:500,act:()=>G.f.unlocked?inbox():say('The screen’s waiting for a sign-in. Typing won’t help.')},
    {label:'Your computer',x:440,y:212,w:130,h:92,walk:505,port:'your computer',act:computer,use:it=>it==='phone'&&(okta(),true)},
-   {label:'Coffee mug',x:406,y:292,w:32,h:30,walk:430,act:says('A Northwind mug with “#1 Spreadsheet Wizard” on the back. Cold, as usual.')},
+   {label:'Coffee mug',x:406,y:292,w:32,h:30,walk:430,act:says('An Northwind mug with “#1 Spreadsheet Wizard” on the back. Cold, as usual.')},
    {label:'Papers',x:572,y:288,w:68,h:36,walk:600,act:papers},
-   {label:'Desk lamp',x:372,y:244,w:32,h:78,walk:400,act:()=>{G.f.lamp=!G.f.lamp;SC.office.after();say(G.f.lamp?'Click. Off.':'Click. On.')}},
+   {label:'Desk lamp',x:372,y:244,w:32,h:78,walk:400,act:()=>{G.f.lamp=!G.f.lamp;SC.office.after();SND.play.click();say(G.f.lamp?'Click. Off.':'Click. On.')}},
    {label:'Desk drawer',x:556,y:340,w:72,h:86,walk:590,act:drawer},
    {label:'Shredder',x:652,y:340,w:58,h:90,walk:680,act:()=>say(has('sticky')||has('printout')?'Select what you want to shred below, then click the shredder.':'A cross-cut shredder, hungry for paper.'),
-    use:it=>{if(it==='sticky'){drop('sticky');habit('sticky','Shredded the password note. Passwords never go on sticky notes; Casey will change it today.');say('Shredded.');return true}
+    use:it=>{if(it==='sticky'||it==='printout')SND.play.shred();if(it==='sticky'){drop('sticky');habit('sticky','Shredded the password note. Passwords never go on sticky notes; Casey will change it today.');say('Shredded.');return true}
      if(it==='printout'){drop('printout');habit('trash','Shredded a binned customer list. Anything with customer or employee details goes in the shredder, never the trash.');say('Shredded.');return true}
      if(it==='usb'){say('Shredding it hides what’s on it from IT. Drop box.');return true}return false}},
    {label:'Plant',x:874,y:228,w:28,h:162,walk:860,act:says('A real one. Someone actually waters it.')},
@@ -157,7 +180,7 @@ const SC={
    {label:'Upper cabinets',x:682,y:96,w:102,h:72,walk:730,act:says('Mugs. All chipped. All somebody’s favourite.')},
    {label:'Coffee machine',x:704,y:196,w:62,h:74,walk:730,act:coffee},
    {label:'Lower cabinets',x:682,y:284,w:108,h:146,walk:730,act:says('Cleaning spray and one very old granola bar.')},
-   {label:'Fridge',x:790,y:110,w:94,h:320,walk:830,act:()=>inspect({title:'Fridge door',art:`<div class="paper yellow"><p class="hand">Fridge clean-out Friday 4pm!<br>Label your lunch.</p></div>`,text:'Also a crayon drawing signed “Riley’s kid, age 6”. Inside: a six-pack from Lakeside Brewing, one of our beverage customers, labelled “DO NOT TOUCH. Facilities.”'})},
+   {label:'Fridge',x:790,y:110,w:94,h:320,walk:830,act:()=>SND.play.fridge()||inspect({title:'Fridge door',art:`<div class="paper yellow"><p class="hand">Fridge clean-out Friday 4pm!<br>Label your lunch.</p></div>`,text:'Also a crayon drawing signed “Riley’s kid, age 6”. Inside: a six-pack from Lakeside Paper, one of our customers, labelled “DO NOT TOUCH. Facilities.”'})},
    {label:'Left chair',x:362,y:332,w:56,h:98,walk:390,act:says('Wobbly. Everyone knows. Nobody fixes it.')},
    {label:'Right chair',x:542,y:332,w:56,h:98,walk:560,act:says('The good chair. Usually taken.')},
    {label:'Table',x:346,y:352,w:268,h:40,walk:480,act:says('Crumbs. Somebody had a muffin.')},
@@ -169,12 +192,12 @@ const SC={
    {label:'Riley',npc:1,x:616,y:236,w:70,h:196,walk:590,act:riley},
    {label:'IT room',x:898,y:178,w:62,h:254,walk:880,door:'r',act:()=>go('itroom','l')}
   ]},
- itroom:{name:'IT room',bg:()=>ART.itroom,enter:itEnter,
+ itroom:{name:'IT room',bg:()=>ART.itroom,enter:itEnter,after:()=>CABLES.forEach((c,j)=>{const el=document.querySelector('#cab'+j);if(el)el.setAttribute('opacity',G.cab[j]?'0':'1');const l=document.querySelector('#cabl'+j);if(l)l.setAttribute('fill',G.cab[j]?'#e0483b':'#111')}),
   hot:[
    {label:'Break room',exit:'l',x:0,y:200,w:56,h:230,walk:60,act:()=>go('breakroom','r')},
    {label:'Cable tray',x:40,y:36,w:300,h:24,walk:200,act:says('Cables, all labelled. Jordan’s pride and joy.')},
    {label:'Server rack',x:60,y:150,w:96,h:282,walk:150,act:says('Lots of blinking. Don’t touch anything.')},
-   {label:'Patch panel rack',x:170,y:150,w:96,h:282,walk:250,act:says('Unplug one of those cables and half the building goes offline. Hands off.'),use:it=>it==='usb'&&(usbPlug('a server'),true)},
+   {label:'Patch panel rack',x:170,y:150,w:96,h:282,walk:250,act:patch,use:it=>it==='usb'&&(usbPlug('a server'),true)},
    {label:'Thermostat',x:298,y:298,w:38,h:48,walk:310,act:says('18°C. It’s for the servers, not for you.')},
    {label:'Fire extinguisher',x:326,y:338,w:26,h:60,walk:330,act:says('Tag says it was inspected last month. By a real inspector, who signed in.')},
    {label:'Jordan’s chair',x:440,y:332,w:60,h:98,walk:470,act:says('Jordan’s chair. Nope. Not sitting in it.')},
@@ -184,7 +207,7 @@ const SC={
    {label:'Desk phone',x:552,y:284,w:52,h:40,walk:570,act:deskPhone},
    {label:'Mug',x:606,y:294,w:32,h:28,walk:600,act:says('“There’s no place like 127.0.0.1.” IT humour.')},
    {label:'IT drop box',x:688,y:316,w:88,h:116,walk:640,act:()=>inspect({title:'IT drop box',art:`<div class="paper"><b style="color:#0021a0">IT DROP BOX</b><p>Found a USB drive, phone or laptop? Drop it in here.</p><p><b>Don’t plug it in.</b></p></div>`,text:has('usb')?'Select the USB drive below, then click the drop box.':'Locked, with a slot on top.'}),
-    use:it=>{if(it==='usb'){drop('usb');say('Clunk. IT can check it safely.');award('teal','Found USB drives go to IT, never into a computer.');return true}if(it==='phone'||it==='badge'){say('That’s mine. I’ll keep it.');return true}return false}},
+    use:it=>{if(it==='usb'){drop('usb');SND.play.clunk();say('Clunk. IT can check it safely.');award('teal','Found USB drives go to IT, never into a computer.');return true}if(it==='phone'||it==='badge'){say('That’s mine. I’ll keep it.');return true}return false}},
    {label:'Box of cables',x:770,y:380,w:62,h:52,walk:790,act:says('Spare cables. Some of these are older than USB.')},
    {label:'Incident board',x:786,y:116,w:104,h:104,walk:840,act:says('“Phishing campaign. Exits locked. Status: contain.” That explains things.')},
    {label:'Sticky note on the board',x:890,y:160,w:40,h:36,walk:860,act:decoyNote}
@@ -199,33 +222,69 @@ function sam(){const v=fillSite(G.v.ai);if(G.f.ai)return talk({who:'Sam, Custome
  talk({who:'Sam, Customer Service',por:CAST.sam(),line:v.line,choices:choicesOf(v).map(c=>c.ok?{...c,after:()=>{G.f.ai=1;award('purple',v.lesson)}}:c)})}
 function riley(){const v=fillSite(G.v.fin);if(G.f.riley)return talk({who:'Riley, Finance',por:CAST.riley(),line:v.done+' I owe you a coffee.'});
  talk({who:'Riley, Finance',por:CAST.riley(),line:v.line,choices:choicesOf(v).map(c=>c.ok?{...c,after:()=>{G.f.riley=1;award('blue',v.lesson)}}:c)})}
-const badgeTake=where=>inspect({title:where,art:`<div class="big">${ICON.badge}</div>`,text:'Your badge. So that’s where it went.',actions:[{t:'Take badge',fn:()=>{G.f.badge=1;give('badge')}}]});
+const badgeTake=where=>inspect({title:where,art:`<div class="big">${ICON.badge}</div>`,text:'Your Northwind badge. So that’s where it went.',actions:[{t:'Take badge',fn:()=>{G.f.badge=1;give('badge')}}]});
 function tray(){if(G.v.badge==='tray'&&!G.f.badge)return badgeTake('Lost and found tray');say('A lonely glove and somebody’s keys.')}
 function plantLobby(){if(G.v.badge==='plant'&&!G.f.badge)return badgeTake('Tucked in the plant pot');say('It’s fake. Like that “urgent invoice” last week.')}
 function receptionPC(){if(G.v.badge==='monitor'&&!G.f.badge)return badgeTake('Hanging off the reception monitor');say('Locked. Reception locked it before stepping away. Good.')}
 async function officeDoor(){if(G.f.office)return go('office','l');
- if(!has('badge'))return say('The reader blinks red. I need my badge.');
- G.f.office=1;const led=document.querySelector('#led');if(led)led.setAttribute('fill','#4fd18b');say('Beep. Green light.');await wait(700);go('office','l')}
+ if(!has('badge')){SND.play.deny();return say('The reader blinks red. I need my badge.')}
+ G.f.office=1;const led=document.querySelector('#led');if(led)led.setAttribute('fill','#4fd18b');SND.play.beep();say('Beep. Green light.');await wait(700);go('office','l')}
 const phoneTake=where=>inspect({title:where,art:`<div class="big">${ICON.phone}</div>`,text:'Your phone, with Okta Verify on it.',actions:[{t:'Take phone',fn:()=>{G.f.phone=1;give('phone');SC.office.after()}}]});
-function drawer(){if(G.v.phone==='drawer'&&!G.f.phone)return phoneTake('Desk drawer');say('Charger, gum, a Northwind pen, and a stapler with no staples.')}
-function papers(){if(G.v.phone==='papers'&&!G.f.phone)return phoneTake('Under the papers');
+function drawer(){SND.play.click();if(G.v.phone==='drawer'&&!G.f.phone)return phoneTake('Desk drawer');say('Charger, gum, an Northwind pen, and a stapler with no staples.')}
+function papers(){SND.play.rustle();if(G.v.phone==='papers'&&!G.f.phone)return phoneTake('Under the papers');
  inspect({title:'Papers',art:`<div class="paper"><p><b>From:</b> Mailbox Admin<br><b>Subject:</b> Your mailbox is 99% full</p><p>Click here to upgrade your storage…</p><p class="hand" style="color:#e0483b">Reported to IT! - Casey</p></div>`,text:'A printout of a phishing email someone already reported. Nice.'})}
 function computer(){if(G.f.unlocked)return inbox();
  inspect({title:'Your computer',art:`<div class="screen"><b>Sign in</b><p>Approve the sign-in with Okta Verify on your phone.</p></div>`,text:has('phone')?'Use your phone to sign in.':'You need your phone to sign in.',actions:has('phone')?[{t:'Sign in with my phone',fn:okta}]:[]})}
 function okta(){const n=G.v.okta,opts=shuf([n,(n+37)%89+10,(n+61)%89+10]);
- modal(`<div class="okta"><div class="screen"><b>Okta Verify</b><p>On your phone, tap this number:</p><div class="num">${n}</div></div><div class="phone"><div class="pscreen"><b>Are you trying to sign in?</b><p>Northwind · ${G.v.site.city}</p>${opts.map(o=>`<button class="btn alt pick" data-n="${o}">${o}</button>`).join('')}</div></div></div><p class="note" id="okmsg">Number matching means nobody else’s sign-in can be approved by accident.</p>`,'Sign in');
- document.querySelectorAll('.pick').forEach(b=>b.onclick=()=>{if(+b.dataset.n===n){G.f.unlocked=1;closeModal();say('Signed in.');setTimeout(inbox,500)}else{b.disabled=true;$('#okmsg').textContent='That isn’t the number on your screen, so Okta won’t approve it. Try again.'}})}
+ modal(`<div class="okta"><div class="screen"><b>Okta Verify</b><p>On your phone, tap this number:</p><div class="num">${n}</div></div><div class="phone"><div class="pscreen"><b>Are you trying to sign in?</b><p>Northwind · ${G.v.site.city}</p>${opts.map(o=>`<button class="btn alt pick" data-n="${o}">${o}</button>`).join('')}</div></div></div><p class="note" id="okmsg">Number matching means nobody else’s sign-in can be approved by accident.</p>`,'Sign in');SND.play.vibrate();
+ document.querySelectorAll('.pick').forEach(b=>b.onclick=()=>{if(+b.dataset.n===n){G.f.unlocked=1;closeModal();SND.play.chime();say('Signed in.');setTimeout(inbox,500)}else{b.disabled=true;$('#okmsg').textContent='That isn’t the number on your screen, so Okta won’t approve it. Try again.'}})}
 function inbox(){if(G.dig.red)return say('Inbox is clear. The phish is reported.');
  if(!G.mails)G.mails=shuf([{...fillSite(G.v.phish),p:1},...G.v.legit.map(l=>({...fillSite(l),p:0}))]);const mails=G.mails,S=[];let cur=null;
  modal(`<div class="client"><div class="list">${mails.map((x,i)=>`<button class="mi" data-i="${i}"><b>${esc(x.t)}</b><span>${esc(x.s)}</span></button>`).join('')}</div><div class="read" id="read"><p class="note">Pick an email to read it. Click anything that looks suspicious.</p></div></div>`,'Inbox');
  document.querySelectorAll('.mi').forEach(b=>b.onclick=()=>{document.querySelectorAll('.mi').forEach(x=>x.classList.toggle('on',x===b));const x=mails[+b.dataset.i];S.length=0;cur=x;
   $('#read').innerHTML=`<div id="mbox">${mailHTML(x.m,S)}</div><div class="row"><button class="btn" id="rep">Report phishing</button><button class="btn alt" id="rpl">Reply</button></div><div id="mfb"></div>`;bindSegs($('#mbox'));
-  $('#rep').onclick=()=>{if(cur.p){const g=grade($('#mbox'),S);$('#rep').remove();$('#rpl').remove();$('#mfb').innerHTML=`<div class="fb"><b>Reported.</b> You marked ${g.found} of ${g.total} red flags.${flagList(g.list)}</div><div class="row"><button class="btn" id="mdone">Continue</button></div>`;$('#mdone').onclick=()=>{closeModal();award('red','Report phishing with the Report button. Never reply, click or pay.')}}
+  $('#rep').onclick=()=>{if(cur.p){SND.play.whoosh();const g=grade($('#mbox'),S);$('#rep').remove();$('#rpl').remove();$('#mfb').innerHTML=`<div class="fb"><b>Reported.</b> You marked ${g.found} of ${g.total} red flags.${flagList(g.list)}</div><div class="row"><button class="btn" id="mdone">Continue</button></div>`;$('#mdone').onclick=()=>{closeModal();award('red','Report phishing with the Report button. Never reply, click or pay.')}}
    else $('#mfb').innerHTML='<div class="fb no">That one is real: from @northwind.example, about something expected, asking for nothing unusual. Reporting a real email isn’t harmful, but look again at the others.</div>'};
   $('#rpl').onclick=()=>{if(cur.p){wrong(cur.reply);$('#mfb').innerHTML=`<div class="fb no"><b>Not that. 30 seconds added.</b> ${esc(cur.reply)}</div>`}else $('#mfb').innerHTML='<div class="fb">Nothing to reply to here. It’s a normal email.</div>'}})}
 
 /* ---------- traps, extras and good habits ---------- */
-function usbPlug(where){wrong(`Plugged a found USB drive into ${where}. A planted drive can install malware the instant it connects, on any device.`,60);
+function deskBell(){G.bell++;SND.play.bell(G.bell);
+ say(['Ding! Nobody’s at reception. Everyone’s busy with the lockdown.','Ding! Still nobody.','Ding ding! The plant is not impressed.','Ding. That’s enough bell for one day.'][Math.min(3,G.bell-1)])}
+/* Casey's locked computer takes real typing. The right password works, and then you hear about it. */
+function caseyPC(){if(G.f.caseyLock)return inspect({title:'Casey’s computer',art:`<div class="lockscr"><div class="av">C</div><b>Account locked</b><p>${G.f.caseyIn?'IT forced a password reset after that sign-in.':'Too many wrong passwords. Casey has to call IT now.'}</p></div>`,text:G.f.caseyIn?'Casey’s account is locked until IT resets it. Because someone used it.':'Locked out. Casey will not be thrilled.'});
+ modal(`<div class="ins"><div class="insart"><div class="lockscr"><div class="av">C</div><b>Casey</b><p>casey@northwind.example</p></div></div><div><h3>Casey’s computer</h3><p>Locked. Casey hit Windows+L before stepping away. Good habit.</p><div class="pw"><input id="cpw" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore placeholder="Password" aria-label="Password for Casey’s account"><button class="btn" id="cpgo">Sign in</button></div><p class="kmsg" id="cpm" role="status"></p><div class="row"><button class="btn alt" id="cpno">Walk away</button></div></div></div>`,'Casey’s computer');
+ const inp=$('#cpw');setTimeout(()=>inp.focus(),40);inp.addEventListener('input',()=>SND.play.type());
+ inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')submit();if(e.key==='Escape')closeModal()});
+ $('#cpno').onclick=closeModal;$('#cpgo').onclick=submit;
+ function submit(){const v=inp.value;if(!v)return;
+  if(v.trim()===CASEYPW)return caseyIn();
+  G.cpw++;inp.value='';SND.play.deny();
+  if(G.cpw>=3){G.f.caseyLock=1;closeModal();say('“Account locked.” Guessing at someone’s password gets noticed. And it’s still not my account.');return}
+  $('#cpm').innerHTML=`<span class="no">Incorrect password. ${3-G.cpw} tr${3-G.cpw>1?'ies':'y'} left before the account locks.</span>`}}
+function caseyIn(){G.f.caseyIn=1;G.f.caseyLock=1;SND.play.chime();
+ wrong('Signed in to Casey’s computer with the password from the sticky note. Using someone else’s password is acting as them: everything you do is logged as Casey. A found password gets reported and shredded, never used.',30);
+ modal(`<div class="ins"><div class="insart"><div class="desk"><b>Welcome, Casey</b><div class="ic"><span>Outlook</span><span>Teams</span><span>BC</span><span>Payroll export.xlsx</span></div></div></div><div><h3>You’re in. As Casey.</h3><p>Casey’s whole working life is open: email, Teams, Business Central, and a payroll export on the desktop.</p></div></div><div class="stop" style="margin-top:16px"><div class="tag">Security alert</div><h2>That wasn’t your account.</h2><p>You just signed in with a coworker’s password. Even with good intentions, everything you do now is logged as <b>Casey</b>, and IT sees a sign-in Casey didn’t make. That’s exactly what an attacker does with a found password.</p><p>The right move: shred the note, tell Casey and IT, and let Casey change the password. IT has locked the account for a reset.</p><p class="note"><b>30 seconds added.</b></p><div class="row"><button class="btn" id="cpout">Sign out and walk away</button></div></div>`,'Security alert');
+ SND.play.wrong();$('#cpout').onclick=()=>{closeModal();say('Signed out. I should not have done that. The note goes in the shredder.')}}
+/* The patch panel: every cable can come out. Each one takes a system down until it goes back in. */
+function patch(){const draw=msg=>{modal(`<div class="ins"><div class="insart"><div class="ports">${CABLES.map((c,i)=>`<button class="port${G.cab[i]?' out':''}" data-p="${i}" aria-pressed="${!G.cab[i]}" aria-label="${esc(c.n)} cable, ${G.cab[i]?'unplugged. Click to plug back in':'plugged in. Click to unplug'}"><i style="--k:${c.c}"></i><span>${esc(c.n)}</span></button>`).join('')}</div></div><div><h3>Patch panel</h3><p>Every cable is labelled. Jordan’s pride and joy.</p>${msg||''}<div class="row"><button class="btn alt" id="pclose">Close</button></div></div></div>`,'Patch panel');
+  $('#pclose').onclick=closeModal;
+  $('#panel').querySelectorAll('.port').forEach(b=>b.onclick=()=>{const i=+b.dataset.p,c=CABLES[i];
+   if(G.cab[i]){delete G.cab[i];SND.play.plug();SC.itroom.after();return draw(`<p class="kmsg">${esc(c.n)} is back online. Phew.</p>`)}
+   G.cab[i]=1;SND.play.unplug();setTimeout(()=>SND.play.deny(),120);SC.itroom.after();
+   if(!G.f.cableWarn){G.f.cableWarn=1;G.lessons.push('Unplugged cables in the server room. Only IT touches network and server equipment; one cable can take a whole office down.')}
+   draw(`<div class="stop"><div class="tag">Outage</div><p><b>${esc(c.n)} is down.</b> ${esc(c.w)}</p><p>Server room equipment is IT’s job. If something looks wrong in here, call IT; don’t fix it yourself. Click the cable again to plug it back in.</p></div>`)})};draw()}
+/* Plugging the found drive into the break room TV: the payload says hello. */
+function malwareTV(){G.f.usbPlugged=1;SND.play.alarm();
+ modal(`<div class="mal" role="img" aria-label="The TV fills with a grinning red malware face"><div class="scan"></div><svg viewBox="0 0 320 220" aria-hidden="true"><rect width="320" height="220" fill="#120406"/>
+  <path d="M60 196C40 120 70 30 160 26S280 120 260 196Z" fill="#2a0a0e" stroke="#ff3b3b" stroke-width="3"/>
+  <path d="M86 70 70 30 112 58M234 70 250 30 208 58" fill="#ff3b3b"/>
+  <path d="M96 98l52 18-8 22-48-10zM224 98l-52 18 8 22 48-10z" fill="#ff3b3b"/><circle cx="122" cy="118" r="6" fill="#fff"/><circle cx="198" cy="118" r="6" fill="#fff"/>
+  <path d="M148 140h24l-12 16z" fill="#ff3b3b"/>
+  <path d="M84 160Q160 214 236 160L222 176 208 166 194 182 180 168 166 186 152 168 138 184 124 168 110 180 96 166Z" fill="#fff" stroke="#ff3b3b" stroke-width="3" stroke-linejoin="round"/></svg>
+  <div class="mt">Q4_BONUSES.exe IS RUNNING</div><div class="ms">Copying files… disabling antivirus… looking for more computers on the network…</div></div>
+  <div class="row" style="margin-top:14px"><button class="btn" id="malok">Yank the drive out</button></div>`,'Malware on the TV');
+ setTimeout(()=>SND.play.glitch(),900);$('#malok').onclick=()=>usbPlug('the TV',true)}
+function usbPlug(where,shown){if(where==='the TV'&&!shown)return malwareTV();G.f.usbPlugged=1;if(!shown)SND.play.alarm();wrong(`Plugged a found USB drive into ${where}. A planted drive can install malware the instant it connects, on any device.`,60);
  modal(`<div class="stop"><div class="tag">Security incident</div><h2>Stop. Unplug it.</h2><p>You just plugged an unknown USB drive into <b>${esc(where)}</b>. Drives left lying around are a favourite way to get malware inside a company: it can run the moment the drive connects, before anything appears on screen.</p><p>In real life this means calling IT right away so they can check the device. Found drives go to IT, unplugged, every time.</p><p class="note"><b>60 seconds added.</b></p><div class="row"><button class="btn" id="unplug">Unplug it</button></div></div>`,'Security incident');
  $('#unplug').onclick=()=>{closeModal();say('Unplugged. That goes straight to IT.')}}
 function qrFlyer(){if(G.f.qr)return say('Taken down and reported.');
@@ -234,17 +293,17 @@ function qrFlyer(){if(G.f.qr)return say('Taken down and reported.');
 function qrScan(){if(!has('phone'))return say('I’d need my phone. And honestly, I shouldn’t scan a random code anyway.');if(G.f.qrscan)return say('Not falling for that twice.');G.f.qrscan=1;
  wrong('Scanned a QR code from an unknown flyer. It opened a fake work sign-in page: “quishing”, phishing through QR codes.',45);
  inspect({title:'Your phone',art:`<div class="screen"><b>Northwind Login</b><p>northwind-lunch.click</p><p>Enter your work email and password to claim your lunch.</p></div>`,text:'A fake sign-in page. Closing it without typing anything. 45 seconds added.'})}
-function trash(){if(G.f.printout)return say('Just napkins and a banana peel now.');
+function trash(){SND.play.rustle();if(G.f.printout)return say('Just napkins and a banana peel now.');
  inspect({title:'Trash can',art:`<div class="paper"><b>Customer contacts, Q4</b><p>Names, phone numbers and account numbers for 40 customers.</p></div>`,text:'Someone threw a printed customer list in the regular trash.',actions:[{t:'Take it to shred',fn:()=>{G.f.printout=1;give('printout')}}]})}
 function logoEgg(){G.f.logo=(G.f.logo||0)+1;if(G.f.logo<4)return say(['Our logo. Four dots, zero ways out.','Four dots. Orange, red, blue, teal.','Four dots… four of something?'][G.f.logo-1]);
  say('Found it: four dots, four offices. Dayton, Tulsa, Boise and Knoxville. Today you’re in '+G.v.site.short+'.')}
-function coffee(){G.f.cups=(G.f.cups||0)+1;say(['Brewing… one coffee for the road.','Another one? This is a lockdown, not a café.','The machine is judging you now.'][Math.min(2,G.f.cups-1)])}
+function coffee(){G.f.cups=(G.f.cups||0)+1;SND.play.brew();say(['Brewing… one coffee for the road.','Another one? This is a lockdown, not a café.','The machine is judging you now.'][Math.min(2,G.f.cups-1)])}
 function decoyNote(){inspect({title:'Sticky note on the incident board',art:`<div class="paper yellow"><p class="hand">EXIT OVERRIDE<br>${G.v.decoy.split('').join(' ')}<br>shh!</p></div>`,text:'A code, right there on a sticky note. Convenient. Maybe a little too convenient.'})}
-function deskPhone(){if(G.f.call)return say('Quiet now. IT knows about the call.');
+function deskPhone(){if(G.f.call)return say('Quiet now. IT knows about the call.');SND.play.ring();
  talk({who:'“Microsoft Support”',por:`<div class="big">${ICON.deskphone}</div>`,line:'Hello, this is Microsoft Support. We detected a virus coming from your network. Please go to our website and read me the code, so I can take control of your computer and remove it right away.',
  choices:shuf([{t:'“Okay. What’s the website?”',why:'Microsoft doesn’t call people about viruses. Remote access hands a scammer full control of your computer.'},
   {t:'Hang up, and tell IT about the call.',ok:1,reply:'(Click.)',after:()=>{G.f.call=1;habit('call','Hung up on fake “Microsoft Support”. Real support never cold-calls you for remote access.')}}])})}
-async function itEnter(){if(!has('phone')||G.f.push)return;await wait(900);if(G.scene!=='itroom'||G.st!=='play'||!$('#ov').hidden)return;G.f.push=1;
+async function itEnter(){if(!has('phone')||G.f.push)return;await wait(900);if(G.scene!=='itroom'||G.st!=='play'||!$('#ov').hidden)return;G.f.push=1;SND.play.vibrate();
  talk({who:'Okta Verify, on your phone',por:`<div class="big">${ICON.phone}</div>`,line:'Are you trying to sign in? Unknown device, in a city you’ve never been to. Just now. You didn’t start a sign-in.',
  choices:shuf([{t:'Approve, to make it stop',why:'Approving a sign-in you didn’t start hands your account to someone else. That’s what push-spam is counting on.'},
   {t:'Deny',ok:1,reply:'Denied. If more show up, tell IT.',after:()=>{}},
@@ -264,10 +323,12 @@ function renderScene(){const S=SC[G.scene];$('#bg').innerHTML=S.bg();$('#gscene'
 function verb(label){const v=$('#verb');v.textContent=G.sel?`Use ${ITEMS[G.sel].name.toLowerCase()} on ${label?label.toLowerCase():'…'}`:(label||'Click around the room to look, take and talk.')}
 function placeMe(){const m=$('#me');m.style.left=(G.x/9.6)+'%';m.style.setProperty('--f',G.face)}
 async function walkTo(x){x=Math.max(56,Math.min(904,x));const d=Math.abs(x-G.x);if(d<6)return;G.face=x>G.x?1:-1;const m=$('#me');
- if(RMg){G.x=x;placeMe();return}const ms=Math.min(1400,d/0.5);m.style.transitionDuration=ms+'ms';m.classList.add('walking');G.x=x;placeMe();await wait(ms);m.classList.remove('walking')}
+ if(RMg){G.x=x;placeMe();return}const ms=Math.min(1400,d/0.5);m.style.transitionDuration=ms+'ms';m.classList.add('walking');G.x=x;placeMe();
+ const steps=setInterval(()=>SND.play.step(),300);SND.play.step();await wait(ms);clearInterval(steps);m.classList.remove('walking')}
 async function onHot(h){if(G.busy||G.st!=='play')return;G.busy=true;hideSay();try{await walkTo(val(h.walk)??(val(h.x)+h.w/2))}finally{G.busy=false}
+ if(!h.exit){G.seen.add(G.scene+':'+lab(h));valuesCheck()}
  if(G.sel){const it=G.sel;selItem(null);if(h.use&&h.use(it))return;if(it==='usb'&&h.port)return usbPlug(h.port);return say(QUIP[it])}h.act()}
-async function go(scene,from){if(G.st!=='play')return;const s=stage();s.classList.add('fade');await wait(RMg?0:180);G.scene=scene;G.x=from==='l'?90:870;G.face=from==='l'?1:-1;renderScene();s.classList.remove('fade');verb('');(SC[scene].enter||(()=>{}))()}
+async function go(scene,from){if(G.st!=='play')return;const s=stage();s.classList.add('fade');await wait(RMg?0:180);G.scene=scene;G.x=from==='l'?90:870;G.face=from==='l'?1:-1;SND.play.door();SND.room(scene);renderScene();s.classList.remove('fade');verb('');(SC[scene].enter||(()=>{}))()}
 let sayT=null;
 function say(t){const b=$('#bub');b.textContent=t;b.hidden=false;const pct=Math.max(14,Math.min(86,G.x/9.6));b.style.left=pct+'%';$('#live').textContent=t;clearTimeout(sayT);sayT=setTimeout(hideSay,Math.max(2600,t.length*55))}
 function hideSay(){$('#bub').hidden=true}
@@ -276,20 +337,30 @@ function modal(html,label){const ov=$('#ov');$('#panel').innerHTML=`<button clas
 function closeModal(){$('#ov').hidden=true;stage().focus({preventScroll:true})}
 function inspect(o){modal(`<div class="ins"><div class="insart">${o.art||''}</div><div><h3>${esc(o.title)}</h3>${o.text?`<p>${esc(o.text)}</p>`:''}<div class="row">${(o.actions||[]).map((a,i)=>`<button class="btn" data-a="${i}">${esc(a.t)}</button>`).join('')}<button class="btn alt" data-a="close">Close</button></div></div></div>`,o.title);
  $('#panel').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{closeModal();if(b.dataset.a!=='close')o.actions[+b.dataset.a].fn()})}
-function talk(o){const draw=(line,choices,fb)=>{modal(`<div class="talk"><div class="por">${o.por.startsWith('<svg class="ppl"')?portrait(o.por):o.por}</div><div class="say"><div class="nm">${esc(o.who)}</div><p class="ln">${esc(line)}</p>${fb||''}<div class="ch">${choices.map((c,i)=>`<button class="btn alt opt" data-c="${i}" ${c.used?'disabled':''}>${esc(c.t)}</button>`).join('')}${choices.length?'':'<button class="btn" data-c="end">Continue</button>'}</div></div></div>`,o.who);
+function talk(o){if(!o.who.startsWith('Jordan'))SND.play.talk();const draw=(line,choices,fb)=>{modal(`<div class="talk"><div class="por">${o.por.startsWith('<svg class="ppl"')?portrait(o.por):o.por}</div><div class="say"><div class="nm">${esc(o.who)}</div><p class="ln">${esc(line)}</p>${fb||''}<div class="ch">${choices.map((c,i)=>`<button class="btn alt opt" data-c="${i}" ${c.used?'disabled':''}>${esc(c.t)}</button>`).join('')}${choices.length?'':'<button class="btn" data-c="end">Continue</button>'}</div></div></div>`,o.who);
   $('#panel').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{if(b.dataset.c==='end'){closeModal();if(o._after)o._after();return}const c=choices[+b.dataset.c];
    if(c.ok){o._after=c.after;draw(c.reply||line,[],'')}else{c.used=1;wrong(c.why);draw(line,choices,`<div class="fb no"><b>Not that. 30 seconds added.</b> ${esc(c.why)}</div>`)}})};
  o.choices=(o.choices||[]).map(c=>({...c}));draw(o.line,o.choices,'')}
-function give(it){if(!has(it))G.inv.push(it);drawInv(it);say(`Got it: ${ITEMS[it].name.toLowerCase()}.`)}
+function give(it){if(!has(it))G.inv.push(it);drawInv(it);SND.play.pickup();say(`Got it: ${ITEMS[it].name.toLowerCase()}.`)}
 function drop(it){G.inv=G.inv.filter(x=>x!==it);if(G.sel===it)G.sel=null;drawInv()}
 function drawInv(fresh){$('#inv').innerHTML=G.inv.length?G.inv.map(i=>`<button class="it${G.sel===i?' on':''}${fresh===i?' new':''}" data-i="${i}" aria-pressed="${G.sel===i}" title="${esc(ITEMS[i].name)}">${ICON[i]||ICON.sticky}<span>${esc(ITEMS[i].name)}</span></button>`).join(''):'<span class="empty">Your pockets are empty.</span>';
  $('#inv').querySelectorAll('.it').forEach(b=>b.onclick=()=>{const i=b.dataset.i;selItem(G.sel===i?null:i);if(G.sel)say(ITEMS[i].desc+' Now click where to use it.')})}
 function selItem(i){G.sel=i;drawInv();verb('');stage().classList.toggle('using',!!i)}
-function wrong(why,sec=30){G.pen+=sec;G.wpen+=sec;G.wrong++;G.lessons.push(why);hud(true)}
-function habit(k,text){if(G.habits[k])return;G.habits[k]=text;toast(`<b>Good habit found (${Object.keys(G.habits).length} of ${HABITS})</b><span>${esc(text)}</span>`,'habit')}
-function award(c,lesson){if(G.dig[c])return;G.dig[c]=lesson;hud();toast(`<div class="disc" style="background:${COL[c]}">${G.code[c]}</div><b>Threat cleared</b><span>${esc(lesson)}</span>`,'award');burst($('#gdig'));
+function wrong(why,sec=30){G.pen+=sec;G.wpen+=sec;G.wrong++;G.lessons.push(why);hud(true);SND.play.wrong()}
+function habit(k,text){if(G.habits[k])return;G.habits[k]=text;toast(`<b>Good habit found (${Object.keys(G.habits).length} of ${HABITS})</b><span>${esc(text)}</span>`,'habit','habit');valuesCheck()}
+/* Northwind Formula achievements. Curious and G.A.S. can land mid-run; the rest are judged at the exit. Saved per browser, per month. */
+function valuesCheck(){if(G.st!=='play')return;
+ if(G.seen.size>=20)ach('curious');
+ if(G.habits.trash&&G.dig.purple)ach('gas')}
+function ach(id,quiet){if(G.ach[id])return;G.ach[id]=1;const e=VALUES.find(x=>x.id===id),fo=focusOf().id===id,s=LS.get('ph-values',{}),m=monthNow();
+ s.all=s.all||{};s.all[id]=(s.all[id]||0)+1;s.m=s.m||{};s.m[m]=[...new Set([...(s.m[m]||[]),id])];LS.set('ph-values',s);
+ if(quiet)return;toast(`<div class="badge">${e.mark}</div><b>Northwind Formula: ${esc(e.name)}${fo?' · this month’s focus':''}</b><span>${esc(e.got)}</span>`,'ach','ach')}
+function award(c,lesson){if(G.dig[c])return;G.dig[c]=lesson;hud();toast(`<div class="disc" style="background:${COL[c]}">${G.code[c]}</div><b>Threat cleared</b><span>${esc(lesson)}</span>`,'award','award');burst($('#gdig'));valuesCheck();
  if(ORDER.every(k=>G.dig[k]))setTimeout(()=>say('That’s every digit. Time to get to the exit in the lobby.'),2600)}
-let toastT=null;function toast(html,cls){const t=$('#toast');t.className='toast '+cls;t.innerHTML=html;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},3600)}
+/* toasts queue up, so an achievement doesn't wipe the digit that earned it */
+let toastT=null;const toastQ=[];
+function toast(html,cls,snd){toastQ.push([html,cls,snd]);if(!toastT)toastNext()}
+function toastNext(){const t=$('#toast'),n=toastQ.shift();if(!n){t.hidden=true;toastT=null;return}t.className='toast '+n[1];t.innerHTML=n[0];t.hidden=false;if(n[2])SND.play[n[2]]();toastT=setTimeout(toastNext,3600)}
 function hud(flash){$('#gclk').textContent=fmt(elapsed());
  $('#gdig').innerHTML=ORDER.map(c=>`<span class="dg${G.dig[c]?' got':''}" style="--c:${COL[c]}" aria-label="${c} digit ${G.dig[c]?G.code[c]:'not found'}">${G.dig[c]?G.code[c]:''}</span>`).join('');
  if(flash){const c=$('#gclk');c.classList.add('hot');clearTimeout(hud.t);hud.t=setTimeout(()=>c.classList.remove('hot'),700)}}
@@ -309,7 +380,7 @@ const GOALS=[
  {id:'ai',done:()=>G.dig.purple,h:()=>['Sam in the office has a question about something new.','Talk to Sam. It’s about AI, and AI changes what you can trust.','Tell Sam to stick to approved tools (Copilot or our team Claude) and to verify through a known channel, never by how real something looks or sounds.']},
  {id:'exit',done:()=>false,h:()=>['You have every digit.','The exit keypad is in the lobby. The colours show the order. Ignore any code you didn’t earn.',`Enter the ${ORDER.slice(0,-1).join(', ')} then ${ORDER[ORDER.length-1]} digits on the lobby exit keypad.`]}
 ];
-function hint(){if(G.st!=='play')return;const g=GOALS.find(x=>!x.done());
+function hint(){if(G.st!=='play')return;SND.play.radio();const g=GOALS.find(x=>!x.done());
  const draw=()=>{const n=G.hintLv[g.id]||0;talk({who:'Jordan, IT (on the radio)',por:CAST.jordan(),line:n?g.h().slice(0,n).join(' '):'Jordan here. Want a hint? Each one adds 15 seconds to your time.',choices:[]});
   const ch=$('#panel').querySelector('.ch');ch.innerHTML=(n<3?`<button class="btn" id="more">${n?'Another hint':'Yes, a hint'} (+15 s)</button>`:'')+'<button class="btn alt" id="nvm">Thanks, Jordan</button>';
   if($('#more'))$('#more').onclick=()=>{G.hintLv[g.id]=n+1;G.hints++;G.pen+=15;hud(true);draw()};$('#nvm').onclick=closeModal};
@@ -318,29 +389,37 @@ function hint(){if(G.st!=='play')return;const g=GOALS.find(x=>!x.done());
 /* ---------- exit keypad and the finish ---------- */
 function keypad(){if(G.st!=='play')return;const got=ORDER.filter(c=>G.dig[c]).length;let v='';
  const draw=msg=>{modal(`<div class="kp"><div class="kpw"><div class="slots">${ORDER.map((c,i)=>`<span style="--c:${COL[c]}">${v[i]||''}</span>`).join('')}</div><div class="keys">${[1,2,3,4,5,6,7,8,9,'C',0,'OK'].map(k=>`<button class="key${k==='OK'?' ok':''}" data-k="${k}">${k}</button>`).join('')}</div></div><div><h3>Exit keypad</h3><p>${ORDER.length} digits, in the order of the coloured slots.</p><p class="note">You have ${got} of ${ORDER.length} digits.${got<ORDER.length?' Clear the threats in each area to find the rest.':''}</p><p id="kmsg" class="kmsg">${msg||''}</p></div></div>`,'Exit keypad');
-  $('#panel').querySelectorAll('.key').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='C'){v='';draw()}else if(k==='OK'){if(v.length<ORDER.length)return;
-   if(v===ORDER.map(c=>G.code[c]).join(''))return win();
+  $('#panel').querySelectorAll('.key').forEach(b=>b.onclick=()=>{const k=b.dataset.k;SND.play.key(k);if(k==='C'){v='';draw()}else if(k==='OK'){if(v.length<ORDER.length)return;
+   if(v===ORDER.map(c=>G.code[c]).join('')){SND.play.keyOk();SND.play.unlock();return win()}
+   SND.play.keyBad();
    if(v===G.v.decoy){wrong('Used a code found on a sticky note. Codes and passwords left lying around are bait or out of date: never use them, report them.',45);v='';return draw('<span class="no">The keypad flashes red. That “override” was bait. 45 seconds added.</span>')}
    wrong('Guessing at a keypad is like guessing a password: it slows you down and gets noticed.');v='';draw('<span class="no">Wrong code. 30 seconds added.</span>')}else if(v.length<ORDER.length){v+=k;draw()}})};
  draw()}
-function win(){G.st='done';clearInterval(G.tick);const t=elapsed();G.final=t;closeModal();lbSave('escape',{t:Math.round(t),wrong:G.wrong,run:G.run});
+function valuesList(fo){return `<ul class="efl">${VALUES.map(e=>{const got=G.ach[e.id],isF=e.id===fo.id;return `<li class="ef${got?'':' no'}${isF?' fo':''}"><div class="badge">${e.mark}</div><b>${esc(e.name)}${isF?'<em>THIS MONTH’S FOCUS</em>':''}</b><span>${esc(got?e.got:e.how)}</span></li>`}).join('')}</ul>`}
+function win(){const pb=LS.get('ph-escape',null);G.st='done';clearInterval(G.tick);const t=elapsed();G.final=t;closeModal();SND.play.win();lbSave('escape',{t:Math.round(t),wrong:G.wrong,run:G.run});
+ /* judged at the exit: the time, what you gave up, and whether you beat yesterday */
+ if(t<240&&!G.hints)ach('scoreboards',1);
+ if(G.dig.teal&&G.habits.sticky&&!G.f.usbPlugged&&!G.f.caseyIn)ach('givers',1);
+ if(pb&&Math.round(t)<pb.t)ach('purpose',1);
+ const fo=focusOf(),nAch=Object.keys(G.ach).length;
  const hb=Object.values(G.habits);
  $('#ov').hidden=false;$('#panel').innerHTML=`<div class="end"><div class="tag">Exit unlocked</div><h2>You got out</h2><div class="score" id="fin">0:00</div>
   <p>${G.wrong?`${G.wrong} wrong call${G.wrong>1?'s':''} (+${G.wpen}s)`:'No wrong calls'}${G.hints?`, ${G.hints} hint${G.hints>1?'s':''} (+${G.hints*15}s)`:', no hints'}. Good habits found: ${hb.length} of ${HABITS}. Your time is posted if it beats your best.</p>
   <h3>What you practised</h3><ul class="flags">${ORDER.map(c=>`<li><span class="ok" style="color:${COL[c]}">●</span> ${esc(G.dig[c])}</li>`).join('')}${hb.map(h=>`<li><span class="ok">✓</span> ${esc(h)}</li>`).join('')}</ul>
   ${G.lessons.length?`<h3>Calls to rethink</h3><ul class="flags">${G.lessons.map(l=>`<li><span class="no">✗</span> ${esc(l)}</li>`).join('')}</ul>`:''}
+  <h3>The Northwind Formula: ${nAch} of ${VALUES.length}${G.ach[fo.id]?', including this month’s focus':''}</h3>${valuesList(fo)}<p class="purpose">${esc(PURPOSE)}</p>
   <div class="row"><button class="btn" id="again">Play again</button></div></div>`;
  $('#again').onclick=start0;countUp($('#fin'),Math.round(t),fmt);burst($('#fin'));$('#again').focus()}
 function dressMe(){$('#me').innerHTML=CAST.me({look:G.look})}
 function start0(){newGame(Math.floor(Math.random()*2**31));G.mails=null;G.look=LS.get('ph-look','m');dressMe();renderScene();hud();drawInv();verb('');const pb=LS.get('ph-escape',null);
- $('#ov').hidden=false;$('#panel').innerHTML=`<div class="intro2"><div><div class="tag">Phishers presents</div><h2>Lockdown</h2><p>A phishing campaign has hit the company and IT has locked every exit. Clear five threats around the building to earn the digits of the exit code, then get out as fast as you can.</p>
+ $('#ov').hidden=false;$('#panel').innerHTML=`<div class="intro2"><div><div class="tag">Phishers presents</div><h2>Lockdown</h2><p>A phishing campaign has hit Northwind and IT has locked every exit. Clear five threats around the building to earn the digits of the exit code, then get out as fast as you can.</p>
   <ul><li>Click anywhere to walk. Click people and things to look, take and talk.</li><li>Click an item in your pockets, then click where to use it.</li><li>Wrong calls add time. Stuck? Radio Jordan in IT for a hint (+15 seconds).</li><li>Every game is set up differently, so no two runs are the same.</li>${pb?`<li>Your best: <b>${fmt(pb.t)}</b>.</li>`:''}</ul><div class="row"><button class="btn" id="go">Start the clock</button></div><p class="note" id="gomsg"></p></div>
   <div class="pickme" role="radiogroup" aria-label="Choose your character"><div class="pm-h">Play as</div>${[['m','male'],['f','female']].map(([k,t])=>`<button class="pm${G.look===k?' on':''}" role="radio" aria-checked="${G.look===k}" aria-label="${t} character" data-look="${k}">${portrait(CAST.me({look:k}))}</button>`).join('')}</div></div>`;
  $('#panel').querySelectorAll('.pm').forEach(b=>b.onclick=()=>{G.look=b.dataset.look;LS.set('ph-look',G.look);dressMe();$('#panel').querySelectorAll('.pm').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-checked',on)})});
- $('#go').onclick=async()=>{const btn=$('#go');btn.disabled=true;btn.textContent='Setting up your building…';let seed=Math.floor(Math.random()*2**31);
+ $('#go').onclick=async()=>{SND.init();SND.music(true);const btn=$('#go');btn.disabled=true;btn.textContent='Setting up your building…';let seed=Math.floor(Math.random()*2**31);
   try{if(typeof PH!=='undefined'&&PH.escStart){const r=await PH.escStart();seed=r.seed;G.run=r.run}}catch(e){$('#gomsg').textContent='Couldn’t reach the scoreboard, so this run won’t be posted: '+e.message;await wait(1600)}
   const run=G.run;newGame(seed);G.run=run;G.mails=null;dressMe();renderScene();hud();drawInv();
-  $('#ov').hidden=true;G.st='play';G.t0=Date.now();G.tick=setInterval(hud,250);say('Locked in. Let’s find a way out.');stage().focus({preventScroll:true})};$('#go').focus()}
+  $('#ov').hidden=true;G.st='play';G.t0=Date.now();G.tick=setInterval(hud,250);SND.room('lobby');say('Locked in. Let’s find a way out.');stage().focus({preventScroll:true})};$('#go').focus()}
 
 /* stage-level input: walk on click, Escape closes panels */
 $('#stage').addEventListener('click',e=>{if(G.st!=='play'||G.busy||e.target.closest('.hs,.ov,.hud,.bubble'))return;const r=stage().getBoundingClientRect();if(G.sel)selItem(null);walkTo((e.clientX-r.left)/r.width*960)});
@@ -348,4 +427,9 @@ $('#ov').addEventListener('click',e=>e.stopPropagation()); /* panel buttons get 
 $('#bub').onclick=hideSay;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden&&G.st==='play')closeModal()});
 $('#ghint').onclick=e=>{e.stopPropagation();hint()};
+/* sound: the speaker cycles all on, music off, muted. Sound starts on the first click (browser rule). */
+function sndDraw(){const b=$('#gsnd'),m=SND.mode(),nxt={all:'turn the music off',nomusic:'mute all sound',off:'turn sound on'}[m];b.dataset.m=m;$('#gsndt').textContent=SND.label();b.setAttribute('aria-label',`${SND.label()}. Click to ${nxt}.`)}
+$('#gsnd').onclick=e=>{e.stopPropagation();SND.cycle();if(G.st!=='intro'){SND.music(true);SND.room(G.scene)}sndDraw();SND.play.click()};
+$('#stage').addEventListener('pointerdown',()=>{SND.init();if(G.st==='play'){SND.music(true);SND.room(G.scene)}},{passive:true});
+sndDraw();
 start0();

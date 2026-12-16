@@ -22,7 +22,7 @@ async function lbDraw(col){const c=PH.cfg[col],n=$(c.note);
    box.innerHTML=t.length?'<h3>Department average</h3>'+t.map(x=>`<div class="tm"><span>${esc(x.dept)}</span><i style="width:${Math.max(4,x.avg/mx*100)}%"></i><b>${x.avg}</b></div>`).join('')+'<p class="note">Average standings points (out of 1000) per player.</p>':''}}}
  catch(e){n.textContent=e.message}}
 async function lbSave(col,data){const c=PH.cfg[col],mine=LS.get('ph-'+col,null);data.at=Date.now();
- try{const r=await api('score',{method:'POST',body:JSON.stringify({...data,game:GAME[col]})});const kept={...data};delete kept.run;if(!mine||c.better(kept,mine))LS.set('ph-'+col,kept);$(c.note).textContent=r.saved?'Saved. Your best this month: '+r.best+'.':'Your best this month is still '+r.best+'.';lbDraw(col)}
+ try{const r=await api('score',{method:'POST',body:JSON.stringify({...data,game:GAME[col]})});const kept={...data};delete kept.run;if(r.adjusted&&'t' in kept){const[m,s]=r.posted.split(':');kept.t=+m*60+ +s}if(!mine||c.better(kept,mine))LS.set('ph-'+col,kept);$(c.note).textContent=(r.saved?'Saved. Your best this month: '+r.best+'.':'Your best this month is still '+r.best+'.')+(r.adjusted?' This run counts as '+r.posted+', timed by the server from when your building started loading.':'');lbDraw(col)}
  catch(e){$(c.note).textContent='Your score could not be saved: '+e.message}}
 async function lbConnect(cfg,after){PH.cfg=cfg;for(const col in cfg){$(cfg[col].el).innerHTML='<li><span class="empty">Loading…</span></li>'}
  try{PH.me=await api('me');
