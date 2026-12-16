@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phish of the month | Phishers</title>
+<meta name="description" content="A monthly phishing challenge built from a real phish that reached the company, with names removed. Players get one try to mark every red flag; the most flags found tops the month's shared leaderboard. Page editors can paste in next month's phish. Clean white design with a realistic email card.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2048%2044%22%20aria-hidden%3D%22true%22%3E%3Cpath%20d%3D%22M2.5%2042%208.5%2034.5%22%20stroke%3D%22%23232729%22%20stroke-width%3D%223.4%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20class%3D%22rod%22%20d%3D%22M8.5%2034.5%2030%203%22%20stroke%3D%22%23232729%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%2F%3E%3Cg%20class%3D%22reel%22%3E%3Ccircle%20cx%3D%2211.6%22%20cy%3D%2238%22%20r%3D%223.4%22%20fill%3D%22none%22%20stroke%3D%22%23232729%22%20stroke-width%3D%221.4%22%2F%3E%3Cpath%20class%3D%22crank%22%20d%3D%22M11.6%2038%2014.6%2040.3%22%20stroke%3D%22%23232729%22%20stroke-width%3D%221.3%22%20stroke-linecap%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2211.6%22%20cy%3D%2238%22%20r%3D%22.9%22%20fill%3D%22%23232729%22%2F%3E%3C%2Fg%3E%3Cg%20class%3D%22catch%22%3E%3Cpath%20class%3D%22ln%22%20d%3D%22M30%203%2037%2016.5%22%20stroke%3D%22%23232729%22%20stroke-width%3D%22.8%22%2F%3E%3Cg%20transform%3D%22translate%2824.06%2017.66%29%20scale%28.62%29%22%3E%3Ccircle%20cx%3D%229%22%20cy%3D%2218%22%20r%3D%227%22%20fill%3D%22%23f28726%22%2F%3E%3Ccircle%20class%3D%22d3%22%20cx%3D%2221.5%22%20cy%3D%2220.5%22%20r%3D%226%22%20fill%3D%22%230021a0%22%2F%3E%3Ccircle%20cx%3D%2226%22%20cy%3D%2210%22%20r%3D%223%22%20fill%3D%22%231a9e94%22%2F%3E%3Ccircle%20cx%3D%2217%22%20cy%3D%227%22%20r%3D%224.5%22%20fill%3D%22%23e0483b%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M37%2016.5v5a2.4%202.4%200%200%201-4.8%200v-1.6l1.4%201.2%22%20fill%3D%22none%22%20stroke%3D%22%23f6f5f1%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M37%2016.5v5a2.4%202.4%200%200%201-4.8%200v-1.6l1.4%201.2%22%20fill%3D%22none%22%20stroke%3D%22%23232729%22%20stroke-width%3D%221.1%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Outfit:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE inviting workplace training: warm, confident, alive but never busy
+   IDEA the company brand in motion: thin royal-blue type, the four solid logo dots, a red flag being caught
+   PICTURE each page's live board; the hub opens on a phish whose red flags light up one by one
+   COLOUR warm paper ground (navy at night), royal blue leads, orange marks a catch, coral wrong, teal right; logo dots solid, not pastel
+   TYPE Outfit 200-400 display, Figtree text
+   LAYOUT translucent top bar; board two-thirds, leaderboard one-third; stacks under 820px
+   MOTION custom ease-out, under 300ms for UI; staggered entrances only for rare moments; all off under reduced motion */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f5f1,#0a1130);--surface:light-dark(#ffffff,#121b44);--sunk:light-dark(#efede7,#0e1639);--line:light-dark(#e2dfd6,#26316a);--line2:light-dark(#cfcbbf,#3a4688);
+--ink:light-dark(#22262a,#eef1f8);--mute:light-dark(#5a6166,#aab3cf);--blue:light-dark(#0021a0,#a3b6ff);--bluefill:light-dark(#0021a0,#3352d6);--onblue:#fff;
+--orange:#f28726;--orangeInk:light-dark(#a8530b,#ffb26b);--coral:light-dark(#c63d2b,#ff8f7d);--teal:light-dark(#137a72,#6fd3c8);
+--hl:light-dark(#ffe1c2,#5b3a14);--good:light-dark(#e3f2ef,#113a3a);--bad:light-dark(#fbe6e2,#3e1f26);
+--dot1:#f28726;--dot2:#e0483b;--dot3:light-dark(#0021a0,#4a6cf0);--dot4:#1a9e94;
+--ease:cubic-bezier(.23,1,.32,1);--ease-io:cubic-bezier(.77,0,.175,1);--r:10px;
+--shadow:0 1px 2px rgba(20,24,40,.06),0 8px 24px -12px rgba(20,24,40,.18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.035;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+h1,h2,h3,.disp{font-family:Outfit,Figtree,sans-serif;font-weight:300;letter-spacing:-.025em;line-height:1.06;margin:0;color:var(--blue);text-wrap:balance}
+h1{font-size:clamp(36px,5.2vw,54px);font-weight:200}
+h2{font-size:clamp(26px,3.2vw,34px)}
+h3{font-size:19px;font-weight:500;color:var(--ink);letter-spacing:-.005em}
+p{margin:0 0 12px;text-wrap:pretty}
+a{color:var(--blue)}
+.bar{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px max(4vw,16px);background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font:400 21px Outfit,sans-serif;letter-spacing:-.01em}
+.brand svg{width:30px;height:30px;flex:none;color:var(--ink)}
+svg .d3{fill:var(--dot3)}
+.brand b{font-weight:300;color:var(--mute);margin-left:4px;padding-left:12px;border-left:1px solid var(--line2)}
+.bar nav{display:flex;gap:2px;flex-wrap:wrap}
+.bar nav a{position:relative;font:500 15px Figtree,sans-serif;text-decoration:none;color:var(--mute);padding:8px 12px;min-height:40px;display:inline-flex;align-items:center;border-radius:8px;transition:color .15s var(--ease),background-color .15s var(--ease)}
+.bar nav a[aria-current=page]{color:var(--blue)}
+.bar nav a[aria-current=page]::after{content:"";position:absolute;left:12px;right:12px;bottom:3px;height:2px;border-radius:2px;background:var(--orange)}
+main{max-width:1240px;margin:0 auto;padding:clamp(26px,4vw,52px) max(4vw,16px) 64px}
+.head{margin-bottom:26px}
+.head p{color:var(--mute);max-width:60ch;margin:12px 0 0;font-size:17px}
+.layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:820px){.layout{grid-template-columns:minmax(0,1fr)}}
+.board{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:clamp(18px,2.8vw,32px)}
+.side{border-top:2px solid var(--blue);padding:18px 2px 0}
+.side h2{font-size:24px}
+.btn{font:600 16px Figtree,sans-serif;min-height:46px;padding:11px 22px;border-radius:8px;border:1.5px solid var(--bluefill);background:var(--bluefill);color:var(--onblue);cursor:pointer;transition:transform .16s var(--ease),background-color .15s var(--ease),filter .15s var(--ease)}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn.alt{background:transparent;color:var(--blue)}
+.btn:disabled{opacity:.5;cursor:default}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,.seg:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+select,input,textarea{font:16px Figtree,sans-serif;background:var(--surface);color:var(--ink);border:1px solid var(--line2);border-radius:8px;padding:10px 12px;min-height:44px;width:100%}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:20px}
+.note{color:var(--mute);font-size:14px;margin:12px 0 0}
+.lb{list-style:none;padding:0;margin:12px 0 0;counter-reset:r}
+.lb li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.lb .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:600 13px Figtree,sans-serif;background:var(--sunk);color:var(--mute)}
+.lb li:nth-child(1) .n{background:var(--dot1);color:#fff}.lb li:nth-child(2) .n{background:var(--dot3);color:#fff}.lb li:nth-child(3) .n{background:var(--dot4);color:#fff}
+.lb .d{display:block;color:var(--mute);font-size:13px}
+.lb .v{font:300 22px Outfit,sans-serif;color:var(--blue);white-space:nowrap;font-variant-numeric:tabular-nums}
+.lb li.me .v{color:var(--orangeInk)}
+.lb .empty{grid-column:1/-1;color:var(--mute)}
+.who{display:grid;gap:6px;margin-top:22px;font-size:14px;color:var(--mute)}
+.who b{color:var(--ink);font-weight:600}
+.who .pick{color:var(--orangeInk);font-weight:600}
+.teams{margin-top:20px}
+.tm{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:13px;margin-top:7px}
+.tm i{display:block;height:8px;border-radius:4px;background:var(--bluefill);transform-origin:left;animation:grow .6s var(--ease) both}
+.tm b{text-align:right;font-weight:600}
+.fb{margin-top:16px;padding:14px 16px;border-radius:8px;border:1px solid color-mix(in srgb,var(--teal) 45%,transparent);background:var(--good);animation:rise .28s var(--ease) both}
+.fb.no{border-color:color-mix(in srgb,var(--coral) 45%,transparent);background:var(--bad)}
+.src{display:block;margin-top:8px;font-size:14px;color:var(--mute)}
+.flags{margin:10px 0 0;padding-left:1.2em}
+.flags li{margin:7px 0}
+.ok{color:var(--teal);font-weight:700}.no{color:var(--coral);font-weight:700}
+.hud{display:flex;flex-wrap:wrap;gap:6px 28px;color:var(--mute);font-size:13px}
+.hud b{display:block;font:300 30px/1.1 Outfit,sans-serif;color:var(--blue);font-variant-numeric:tabular-nums}
+.mail{background:#fff;color:#22262a;border:1px solid #e2dfd6;border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;margin-top:18px}
+.mh{padding:14px 18px;border-bottom:1px solid #ebe8e0;display:grid;gap:5px;font-size:15px;background:#fbfaf7}
+.mh b{display:inline-block;width:4.8em;color:#6a7175;font-weight:500}
+.mb{padding:4px 18px 16px;font-size:16px}
+.mb p{margin:12px 0}
+.seg{cursor:pointer;border-radius:3px;padding:1px 2px;box-decoration-break:clone;-webkit-box-decoration-break:clone;background-image:linear-gradient(#ffd3a6,#ffd3a6);background-repeat:no-repeat;background-size:0% 100%;background-position:left;transition:background-size .22s var(--ease),box-shadow .15s var(--ease)}
+.seg.on{background-size:100% 100%;box-shadow:inset 0 -2px 0 #f28726}
+.done .seg{cursor:default}
+.seg.flag{background-image:linear-gradient(#f9d6d0,#f9d6d0);box-shadow:inset 0 -2px 0 #c63d2b;animation:sweep .5s var(--ease) both;animation-delay:calc(var(--k,0)*70ms)}
+.seg.flag.on{background-image:linear-gradient(#cfeae5,#cfeae5);box-shadow:inset 0 -2px 0 #137a72}
+.seg.miss{text-decoration:line-through;text-decoration-color:#c63d2b}
+.intro ul{padding-left:1.2em;margin:14px 0}
+.intro li{margin:7px 0}
+.tag{display:inline-flex;align-items:center;gap:8px;font:600 13px Figtree,sans-serif;color:var(--blue);margin-bottom:10px}
+.tag::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--orange)}
+.flow>*{animation:rise .34s var(--ease) both}
+.flow>*:nth-child(2){animation-delay:.04s}.flow>*:nth-child(3){animation-delay:.08s}.flow>*:nth-child(4){animation-delay:.12s}.flow>*:nth-child(5){animation-delay:.16s}.flow>*:nth-child(n+6){animation-delay:.2s}
+.head>*{animation:rise .5s var(--ease) both}.head>*:nth-child(2){animation-delay:.08s}
+.layout>*{animation:rise .5s var(--ease) .12s both}.layout>*:nth-child(2){animation-delay:.2s}
+.score{font:200 clamp(56px,9vw,88px)/1 Outfit,sans-serif;color:var(--blue);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.burst{position:fixed;pointer-events:none;z-index:60;width:12px;height:12px;border-radius:50%;animation:fly .9s var(--ease) forwards}
+@keyframes rise{from{opacity:0;transform:translateY(10px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+@keyframes sweep{from{background-size:0% 100%}to{background-size:100% 100%}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:none}}
+@keyframes fly{0%{opacity:1;transform:translate(0,0) scale(.6)}70%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1)}}
+@keyframes nudge{0%,100%{transform:none}30%{transform:translateX(-4px)}65%{transform:translateX(3px)}}
+@media(hover:hover) and (pointer:fine){
+ .bar nav a:hover{color:var(--blue);background:color-mix(in srgb,var(--blue) 7%,transparent)}
+ .btn:hover:not(:disabled){filter:brightness(1.12)}
+ .btn.alt:hover:not(:disabled){background:color-mix(in srgb,var(--blue) 7%,transparent);filter:none}
+ .seg:not(.on):hover{background-color:#f1efe8}
+ .done .seg:hover{background-color:transparent}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(prefers-reduced-transparency:reduce){.bar{background:var(--bg);backdrop-filter:none}}
+
+.month{font:200 clamp(44px,7vw,64px)/1 Outfit,sans-serif;color:var(--blue)}
+.why{color:var(--mute);max-width:62ch;margin:10px 0 0}
+.ed{display:grid;gap:6px;margin-top:12px}
+.ed label{font-weight:600;font-size:14px;margin-top:8px}
+textarea{font-size:15px;line-height:1.5;resize:vertical}
+details.board{margin-top:22px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:600;color:var(--blue)}
+summary span{font-weight:400;color:var(--mute);font-size:14px}
+.lesson{margin-top:14px;padding:14px 16px;border-radius:8px;background:var(--sunk);border:1px solid var(--line);animation:rise .3s var(--ease) .15s both}
+details.board summary{transition:color .15s var(--ease)}
+</style>
+</head>
+<body>
+<header class="bar"><a class="brand" href="index.html"><svg viewBox="0 0 48 44" aria-hidden="true"><path d="M2.5 42 8.5 34.5" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><path class="rod" d="M8.5 34.5 30 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><g class="reel"><circle cx="11.6" cy="38" r="3.4" fill="none" stroke="currentColor" stroke-width="1.4"/><path class="crank" d="M11.6 38 14.6 40.3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="11.6" cy="38" r=".9" fill="currentColor"/></g><g class="catch"><path class="ln" d="M30 3 37 16.5" stroke="currentColor" stroke-width=".8"/><g transform="translate(24.06 17.66) scale(.62)"><circle cx="9" cy="18" r="7" fill="#f28726"/><circle class="d3" cx="21.5" cy="20.5" r="6" fill="#0021a0"/><circle cx="26" cy="10" r="3" fill="#1a9e94"/><circle cx="17" cy="7" r="4.5" fill="#e0483b"/></g><path d="M37 16.5v5a2.4 2.4 0 0 1-4.8 0v-1.6l1.4 1.2" fill="none" stroke="var(--bg)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M37 16.5v5a2.4 2.4 0 0 1-4.8 0v-1.6l1.4 1.2" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></g></svg> Phishers</a><nav aria-label="Phishers games"><a href="index.html">Home</a><a href="escape.html">Escape room</a><a href="spot.html">Spot the phish</a><a href="habits.html">Security habits</a><a href="potm.html" aria-current="page">Phish of the month</a></nav></header>
+<main>
+ <div class="head"><div><h1>Phish of the month</h1><p>A real phish that reached a company, with names and links removed. Find every red flag. You get one try, and the most flags found tops this month’s board.</p></div></div>
+ <div class="layout">
+  <div>
+   <section class="board flow" id="potm"></section>
+   <details class="board" id="ped" hidden><summary>Update the phish of the month <span>Only Phishers admins see this</span></summary>
+    <p class="note">Paste a phish Mimecast caught, with real names, links and phone numbers removed. Wrap each red flag as [[the phrase|why it’s a red flag]]. Saving shows it to everyone and starts a fresh board for the month you enter.</p>
+    <form id="pform" class="ed">
+     <label for="e-month">Month</label><input id="e-month" placeholder="January 2027">
+     <label for="e-note">Where it came from (one line)</label><input id="e-note" placeholder="Caught by Mimecast in January. Names and details changed.">
+     <label for="e-from">From line</label><input id="e-from">
+     <label for="e-subj">Subject</label><input id="e-subj">
+     <label for="e-body">Body, one paragraph per line</label><textarea id="e-body" rows="9"></textarea>
+     <label for="e-lesson">The lesson, in one sentence</label><input id="e-lesson">
+     <div class="row"><button class="btn" type="submit">Save and show to everyone</button><span class="note" id="e-msg" style="margin:0"></span></div>
+    </form>
+   </details>
+  </div>
+  <aside class="side"><h2 id="potm-h">This month’s hunters</h2><ol class="lb" id="b-potm"></ol><p class="note" id="n-potm"></p><div class="who" id="who"></div></aside>
+ </div>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+const MEM={};
+const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));if(v!=null)return v}catch(e){}return MEM[k]??d},set(k,v){MEM[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const DEPTS=['Sales','Customer Service','Finance','Technology','Operations','Supply Chain','Human Resources','Marketing','Administration','Other'];
+const monthName=m=>{const [y,n]=String(m).split('-');return ['January','February','March','April','May','June','July','August','September','October','November','December'][+n-1]+' '+y};
+
+/* motion helpers: rare moments only (finishing a game), all skipped under reduced motion */
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function countUp(el,to,fmtFn){fmtFn=fmtFn||(v=>String(v));if(!el)return;if(RM){el.textContent=fmtFn(to);return}const t0=performance.now(),d=900;
+ const step=t=>{const p=Math.min(1,(t-t0)/d),e=1-Math.pow(1-p,4);el.textContent=fmtFn(Math.round(to*e));if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+function burst(el){if(RM||!el)return;const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,cols=['#f28726','#e0483b','#0021a0','#1a9e94'];
+ for(let i=0;i<18;i++){const d=document.createElement('i');d.className='burst';const a=Math.PI*2*i/18+Math.random()*.3,dist=70+Math.random()*90;
+  d.style.cssText=`left:${cx-6}px;top:${cy-6}px;background:${cols[i%4]};--x:${(Math.cos(a)*dist).toFixed(0)}px;--y:${(Math.sin(a)*dist).toFixed(0)}px;animation-delay:${i*12}ms`;document.body.appendChild(d);setTimeout(()=>d.remove(),1200)}}
+
+/* clickable email text: [[phrase|why it's a red flag]] */
+function segs(str){const out=[],re=/\[\[(.+?)\|(.+?)\]\]/g;let i=0,m;const plain=s=>s.split(/(?<=[.!?,:])\s+/).forEach(p=>{if(p.trim())out.push({t:p.trim()})});
+ while((m=re.exec(str))){plain(str.slice(i,m.index));out.push({t:m[1],w:m[2]});i=re.lastIndex}plain(str.slice(i));return out}
+function mailHTML(m,S){const sp=str=>segs(str).map(s=>{S.push(s);return `<span class="seg" role="button" tabindex="0" aria-pressed="false" data-i="${S.length-1}">${esc(s.t)}</span>`}).join(' ');
+ return `<div class="mail"><div class="mh"><div><b>From</b> ${sp(m.from)}</div><div><b>Subject</b> ${sp(m.subj)}</div></div><div class="mb">${m.body.map(p=>`<p>${sp(p)}</p>`).join('')}</div></div>`}
+function bindSegs(el,cb){const tog=e=>{const s=e.target.closest('.seg');if(!s||el.classList.contains('done'))return;s.classList.toggle('on');s.setAttribute('aria-pressed',s.classList.contains('on'));cb&&cb()};
+ el.onclick=tog;el.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.seg')){e.preventDefault();tog(e)}}}
+function grade(el,S){let found=0,wrong=0;const nodes=[...el.querySelectorAll('.seg')];el.classList.add('done');
+ let k=0;nodes.forEach(n=>{const s=S[+n.dataset.i],on=n.classList.contains('on');if(s.w){n.style.setProperty('--k',k++);n.classList.add('flag');if(on)found++}else if(on){wrong++;n.classList.add('miss')}});
+ const list=nodes.filter(n=>S[+n.dataset.i].w).map(n=>({t:S[+n.dataset.i].t,w:S[+n.dataset.i].w,got:n.classList.contains('on')}));
+ return{found,wrong,total:list.length,list}}
+const flagList=l=>`<ul class="flags">${l.map(f=>`<li><span class="${f.got?'ok':'no'}">${f.got?'Found':'Missed'}</span> “${esc(f.t)}”. ${esc(f.w)}</li>`).join('')}</ul>`;
+
+/* local-only version: no backend, scores stay in this browser */
+{const w=$('#who');if(w){w.innerHTML=`<label for="dept">Playing for</label><select id="dept">${DEPTS.map(d=>`<option>${esc(d)}</option>`).join('')}</select>`;const s=$('#dept');s.value=LS.get('ph-dept','Other');s.onchange=()=>LS.set('ph-dept',s.value)}}
+const myDept=()=>($('#dept')||{}).value||'Other';
+const PH={db:null,user:null,uid:null,rows:{},cfg:{},
+ potmWatch(cb){try{PH.db.doc('potm/current').onSnapshot(s=>{if(s.exists)cb(s.data())},()=>{})}catch(e){}},
+ potmSave(d){return PH.db.doc('potm/current').set({...d,at:Date.now()})},
+ async canEdit(){try{return !!(await PH.user.canEdit())}catch(e){return false}}};
+async function lbDraw(col){const c=PH.cfg[col];const list=(PH.rows[col]||[]).filter(r=>r&&typeof r.at==='number'&&(!c.filter||c.filter(r))).sort(c.sort).slice(0,10);
+ const ol=$(c.el);let ps={};if(PH.user&&PH.db&&list.length){try{ps=await PH.user.profiles(list.map(r=>r.id))||{}}catch(e){}}
+ ol.innerHTML=list.length?list.map((r,i)=>`<li class="${r.id===PH.uid||r.id==='me'?'me':''}"><span class="n">${i+1}</span><span>${esc((ps[r.id]&&ps[r.id].name)||(r.id==='me'?'You':'Someone'))}<span class="d">${esc(r.dept||'')}</span></span><span class="v">${esc(c.val(r))}</span></li>`).join(''):'<li><span class="empty">No scores yet. Be the first.</span></li>';
+ if(c.teams){const by={};(PH.rows[col]||[]).forEach(r=>{if(r&&r.dept&&typeof r.s==='number')(by[r.dept]=by[r.dept]||[]).push(r.s)});const t=Object.entries(by).map(([d,a])=>[d,Math.round(a.reduce((x,y)=>x+y,0)/a.length)]).sort((a,b)=>b[1]-a[1]);const mx=(t[0]||[0,1])[1]||1;
+  $(c.teams).innerHTML=t.length?'<h3>Department average</h3>'+t.map(([d,v])=>`<div class="tm"><span>${esc(d)}</span><i style="width:${Math.max(4,v/mx*100)}%"></i><b>${v}</b></div>`).join(''):''}}
+function lbLocal(){for(const col in PH.cfg){const me=LS.get('ph-'+col,null);PH.rows[col]=me?[{...me,id:'me'}]:[];lbDraw(col);$(PH.cfg[col].note).textContent='This demo keeps scores on your own device.'}}
+async function lbSave(col,data){data.dept=myDept();data.at=Date.now();const c=PH.cfg[col],mine=LS.get('ph-'+col,null);
+ if(!mine||c.better(data,mine))LS.set('ph-'+col,data);
+ if(!PH.db||!PH.uid){lbLocal();return}
+ try{const ref=PH.db.collection(col).doc(PH.uid),s=await ref.get();if(!s.exists||c.better(data,s.data()))await ref.set(data)}catch(e){$(c.note).textContent='Your score could not be posted. You may only have view access to this page.'}}
+async function lbConnect(cfg,after){PH.cfg=cfg;for(const col in cfg)PH.rows[col]=[];lbLocal();
+ try{PH.db=await window.claude?.use?.('db');PH.user=await window.claude?.use?.('user');if(PH.user)PH.uid=await PH.user.id()}catch(e){PH.db=null}
+ if(!PH.db||!PH.uid){PH.db=null;return}
+ for(const col in cfg){let got=false;const n=$(cfg[col].note);const tm=setTimeout(()=>{if(!got)n.textContent='The leaderboard is slow to load.'},10000);
+  try{PH.db.collection(col).onSnapshot(q=>{got=true;clearTimeout(tm);n.textContent='Best score per person. Your name shows to everyone who can open this page.';PH.rows[col]=q.docs.map(d=>({...d.data(),id:d.id}));lbDraw(col)},()=>{got=true;clearTimeout(tm);n.textContent='Leaderboard unavailable right now.'})}catch(e){n.textContent='Leaderboard unavailable right now.'}}
+ after&&after(PH)}
+
+let P={month:"December 2026",sample:false,
+ note:"Rebuilt from real phishes that reached a mid-sized company in 2026. Names and details are changed.",
+ from:"Dana Reyes <[[dana.reyes.northwind@gmail.com|A coworker’s name on a free Gmail address. Coworkers email from @northwind.example.]]>",
+ subj:"[[RE: AR Aging Report, updated|“RE:” on a thread you never started is a reply-style trick to make it look familiar.]]",
+ body:["Hi,","[[As discussed, please review the updated AR aging report and confirm the balances.|“As discussed” about a conversation you never had.]] [[I need this back before end of day.|Deadline pressure.]]","[[AR_Aging_Report_Nov.html|An AR report would be an Excel or PDF file. An .html attachment opens a fake sign-in page.]]","[[You will need to sign in with your Microsoft 365 account to view the secure document.|Opening a coworker’s report never needs your password.]]","Thanks,","Dana","[[Sent from my iPhone|Explains the odd address and the missing company signature.]]"],
+ lesson:"Mimecast held this in quarantine digests. If a held message shows a coworker’s name but you weren’t expecting it, don’t release it. Report it, and check with the coworker on Teams."};
+function potmStart(){const el=$('#potm');$('#potm-h').textContent=P.month+' hunters';const S=[];const done=LS.get('ph-potm-done',null);const sub=done&&done.month===P.month;
+ el.innerHTML=`<div class="month">${esc(P.month)}</div><p class="why">${esc(P.note||'A real phish that reached a company, with names and links removed.')}</p><div id="pbox">${mailHTML(P,S)}</div><div class="row" id="pans"><button class="btn" id="psub">Submit my flags</button><span class="note" id="pcount" style="margin:0">Click every phrase that looks suspicious.</span></div><div id="pfb"></div>`;
+ const box=$('#pbox');bindSegs(box,()=>{$('#pcount').textContent=box.querySelectorAll('.seg.on').length+' marked. Click again to unmark.'});
+ const finish=g=>{$('#pans').remove();$('#pfb').innerHTML=`<div class="fb"><b>You found ${g.found} of ${g.total} red flags${g.wrong?`, with ${g.wrong} wrong mark${g.wrong>1?'s':''}`:''}.</b>${flagList(g.list)}</div>${P.lesson?`<div class="lesson"><b>The lesson.</b> ${esc(P.lesson)}</div>`:''}`};
+ if(sub){box.querySelectorAll('.seg').forEach(n=>{if((done.on||[]).includes(+n.dataset.i))n.classList.add('on')});finish(grade(box,S));return}
+ $('#psub').onclick=()=>{const on=[...box.querySelectorAll('.seg.on')].map(n=>+n.dataset.i);const g=grade(box,S);LS.set('ph-potm-done',{month:P.month,on});finish(g);burst($('#pfb .fb b'));lbSave('potmEntries',{month:P.month,found:g.found,total:g.total,wrong:g.wrong})};
+ if(PH.cfg.potmEntries)lbDraw('potmEntries')}
+function editor(){const pe=$('#ped');pe.hidden=false;
+ pe.addEventListener('toggle',()=>{if(!pe.open)return;$('#e-month').value=P.month;$('#e-note').value=P.note||'';$('#e-from').value=P.from;$('#e-subj').value=P.subj;$('#e-body').value=P.body.join('\n');$('#e-lesson').value=P.lesson||''});
+ $('#pform').onsubmit=async e=>{e.preventDefault();const msg=$('#e-msg');
+  const d={month:$('#e-month').value.trim(),note:$('#e-note').value.trim(),from:$('#e-from').value.trim(),subj:$('#e-subj').value.trim(),body:$('#e-body').value.split('\n').map(x=>x.trim()).filter(Boolean),lesson:$('#e-lesson').value.trim(),at:Date.now()};
+  const n=[d.from,d.subj,...d.body].join(' ').match(/\[\[.+?\|.+?\]\]/g)||[];
+  if(!d.month||!d.from||!d.subj||!d.body.length){msg.textContent='Fill in the month, from line, subject and body.';return}
+  if(n.length<2){msg.textContent='Mark at least two red flags with [[phrase|why]].';return}
+  msg.textContent='Saving…';try{await PH.potmSave(d);msg.textContent=`Saved, with ${n.length} red flags. Everyone now sees the ${d.month} phish.`}catch(err){msg.textContent='Could not save. Only page editors can update the phish.'}}}
+potmStart();
+lbConnect({potmEntries:{el:'#b-potm',note:'#n-potm',val:r=>r.found+' of '+r.total,sort:(a,b)=>b.found-a.found||a.wrong-b.wrong||a.at-b.at,better:(a,b)=>a.month!==b.month,filter:r=>r.month===P.month}},async ph=>{
+ ph.potmWatch(d=>{if(d&&typeof d.month==='string'&&typeof d.from==='string'&&typeof d.subj==='string'&&Array.isArray(d.body)){P={...d,body:d.body.map(String)};potmStart()}});
+ if(await ph.canEdit())editor()});
+}
+</script>
+</body>
+</html>
