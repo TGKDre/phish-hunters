@@ -15,8 +15,8 @@ Live demo: https://iamandre.andreiam.uk/phish-hunters/
 | `habits.html` | **Security habits**. Ten true-or-false statements against a 60 second clock. |
 | `potm.html` | **Phish of the month**. One real-style phish, one try to mark every red flag. |
 
-All content is fictional. The company in the story is "Northwind", a made up industrial gas
-supplier, and the people in it are invented. Nothing here is employer-specific.
+All content is fictional. The company in the story is "Northwind", a made up distribution
+company, and the people in it are invented. Nothing here is employer-specific.
 
 ## Build
 

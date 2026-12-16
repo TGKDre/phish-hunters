@@ -28,8 +28,6 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .caught span{transition:opacity .15s var(--ease),transform .2s var(--ease)}
 .caught span.swap{opacity:0;transform:translateY(4px)}
 .caught.done i{background:var(--teal)}
-.dots{position:absolute;inset:-26px -18px auto auto;display:flex;gap:6px;z-index:-1}
-.dots b{width:14px;height:14px;border-radius:50%}
 .sec{padding:clamp(36px,6vw,72px) 0;border-top:1px solid var(--line)}
 .sechead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:24px;align-items:end;margin-bottom:22px}
 .sechead p{color:var(--mute);margin:0;max-width:52ch}
@@ -71,14 +69,13 @@ footer{max-width:1240px;margin:0 auto;padding:28px max(4vw,16px) 44px;color:var(
    <div class="row"><a class="btn" href="{{URL_escape}}">Start with the escape room</a><!--ART--><a class="btn alt" href="{{URL_potm}}">Try this month’s phish</a><!--/ART--><!--SWA--><a class="btn alt" href="{{URL_standings}}">See this month’s standings</a><!--/SWA--></div>
   </div>
   <div class="demo" aria-label="Demo: a phishing email with its red flags highlighted one at a time">
-   <div class="dots" aria-hidden="true"><b style="background:var(--dot1)"></b><b style="background:var(--dot2)"></b><b style="background:var(--dot3)"></b><b style="background:var(--dot4)"></b></div>
    <div id="demo"></div>
    <div class="caught" id="caught" aria-live="polite"><i id="cn">0</i><span id="ct">Watching for red flags…</span></div>
   </div>
  </section>
 
  <section class="sec">
-  <div class="sechead rv"><h2>Pick a game</h2><p>Each one takes a few minutes, keeps its own leaderboard, and posts your best score under your department.<!--SWA--> Every game also counts toward the <a href="{{URL_standings}}">monthly standings</a>.<!--/SWA--></p></div>
+  <div class="sechead rv"><h2>Pick a game</h2><p>Each one takes a few minutes<!--ART--> and keeps your best score on this device<!--/ART--><!--SWA--> and keeps its own leaderboard, posting your best score under your department. Every game also counts toward the <a href="{{URL_standings}}">monthly standings</a><!--/SWA-->.</p></div>
   <ul class="games">
    <li class="rv"><a class="game" href="{{URL_escape}}"><span class="dot" style="background:var(--dot1)"></span><h3>Escape room: Lockdown</h3><p>A point-and-click game. Walk the building, dodge the traps, spot an AI scam and crack the exit code. Different every time.</p><span class="meta"><b>Play</b>About 5 minutes</span></a></li>
    <li class="rv"><a class="game" href="{{URL_spot}}"><span class="dot" style="background:var(--dot3)"></span><h3>Spot the phish</h3><p>Mark the red flags in eight work emails, then call each one phish or legit.</p><span class="meta"><b>Play</b>About 4 minutes</span></a></li>
@@ -111,8 +108,8 @@ const $=s=>document.querySelector(s);
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* the hero demo: a phish whose red flags light up one at a time */
-const D={from:['Dana Reyes <',['dana.reyes.northwind@gmail.com','A coworker’s name on a free Gmail address'],'>'],subj:[['RE: AR Aging Report, updated','“RE:” on a thread you never started']],
- body:[['Hi, please review the updated AR aging report. '],[['I need this back before end of day.','A deadline to rush you']],[['AR_Aging_Report_Nov.html','An .html “report” opens a fake sign-in page']],[['Sign in with your Microsoft 365 account to view.','Opening a coworker’s file never needs your password']]]};
+const D={from:['Dana Reyes <',['dana.reyes.northwind@gmail.com','A coworker’s name on a free Gmail address'],'>'],subj:[['RE: Invoice summary, updated','“RE:” on a thread you never started']],
+ body:[['Hi, please review the updated invoice summary. '],[['I need this back before end of day.','A deadline to rush you']],[['Invoice_Summary_Nov.html','An .html “report” opens a fake sign-in page']],[['Sign in with your Microsoft 365 account to view.','Opening a coworker’s file never needs your password']]]};
 const F=[];const part=p=>Array.isArray(p)?(p.length>1?`<span class="seg" data-f="${F.push(p)-1}">${esc(p[0])}</span>`:esc(p[0])):esc(p);
 $('#demo').innerHTML=`<div class="mail"><div class="mh"><div><b>From</b> ${D.from.map(part).join('')}</div><div><b>Subject</b> ${D.subj.map(part).join('')}</div></div><div class="mb">${D.body.map(l=>`<p>${l.map(part).join('')}</p>`).join('')}</div></div>`;
 const segs=[...document.querySelectorAll('#demo .seg')],ct=$('#ct'),cn=$('#cn'),cc=$('#caught');

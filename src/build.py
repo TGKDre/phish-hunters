@@ -19,17 +19,14 @@ OUT = SRC.parent / "dist"
 NAV = [("hub", "Home"), ("escape", "Escape room"), ("spot", "Spot the phish"),
        ("habits", "Security habits"), ("potm", "Phish of the month")]
 
-LOGO = ('<svg viewBox="0 0 48 44" aria-hidden="true"><path d="M2.5 42 8.5 34.5" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>'
-        '<path class="rod" d="M8.5 34.5 30 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>'
-        '<g class="reel"><circle cx="11.6" cy="38" r="3.4" fill="none" stroke="currentColor" stroke-width="1.4"/>'
-        '<path class="crank" d="M11.6 38 14.6 40.3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>'
-        '<circle cx="11.6" cy="38" r=".9" fill="currentColor"/></g><g class="catch">'
-        '<path class="ln" d="M30 3 37 16.5" stroke="currentColor" stroke-width=".8"/>'
-        '<g transform="translate(24.06 17.66) scale(.62)"><circle cx="9" cy="18" r="7" fill="#f28726"/>'
-        '<circle class="d3" cx="21.5" cy="20.5" r="6" fill="#0021a0"/><circle cx="26" cy="10" r="3" fill="#1a9e94"/>'
-        '<circle cx="17" cy="7" r="4.5" fill="#e0483b"/></g>'
-        '<path d="M37 16.5v5a2.4 2.4 0 0 1-4.8 0v-1.6l1.4 1.2" fill="none" stroke="var(--bg)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
-        '<path d="M37 16.5v5a2.4 2.4 0 0 1-4.8 0v-1.6l1.4 1.2" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></g></svg>')
+LOGO = ('<svg viewBox="0 0 48 44" aria-hidden="true">'
+        '<rect x="5.5" y="24" width="37" height="17" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/>'
+        '<path d="M5.5 27 24 38 42.5 27" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>'
+        '<circle cx="31" cy="3.4" r="1.9" fill="none" stroke="currentColor" stroke-width="1.4"/>'
+        '<path d="M31 5.3V15.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>'
+        '<path d="M31 15.5a6.6 6.6 0 1 1-13.2 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>'
+        '<path d="M17.8 15.5 15.4 12.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>'
+        '</svg>')
 
 FAVICON = "data:image/svg+xml," + __import__("urllib.parse").parse.quote(
     LOGO.replace("currentColor", "#232729").replace("var(--bg)", "#f6f5f1"), safe="")

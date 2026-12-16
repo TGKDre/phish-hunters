@@ -1,6 +1,5 @@
 /* local-only version: no backend, scores stay in this browser */
-{const w=$('#who');if(w){w.innerHTML=`<label for="dept">Playing for</label><select id="dept">${DEPTS.map(d=>`<option>${esc(d)}</option>`).join('')}</select>`;const s=$('#dept');s.value=LS.get('ph-dept','Other');s.onchange=()=>LS.set('ph-dept',s.value)}}
-const myDept=()=>($('#dept')||{}).value||'Other';
+const myDept=()=>'';
 const PH={db:null,user:null,uid:null,rows:{},cfg:{},
  potmWatch(cb){try{PH.db.doc('potm/current').onSnapshot(s=>{if(s.exists)cb(s.data())},()=>{})}catch(e){}},
  potmSave(d){return PH.db.doc('potm/current').set({...d,at:Date.now()})},

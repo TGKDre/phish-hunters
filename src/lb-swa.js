@@ -1,4 +1,4 @@
-/* Azure Static Web Apps version: players sign in with their EspriGas Microsoft account;
+/* Azure Static Web Apps version: players sign in with their work Microsoft account;
    scores go to /api and are kept per person per month. */
 const GAME={escape:'escape',spot:'spot',habits:'habits',potmEntries:'potm'};
 const PH={cfg:{},me:null,

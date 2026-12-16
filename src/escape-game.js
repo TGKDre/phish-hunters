@@ -67,8 +67,8 @@ const LEGITS=[
 const AIS=[
  {line:'Quick question. I’m pasting our whole customer list into this free AI site so it can write all my renewal emails at once. Huge time saver. That’s fine, right?',
   bad:[{t:'“Sure, that’s what AI is for.”',why:'Free AI tools can keep, train on or leak whatever you paste. A customer list is exactly what can’t leave the company.'},{t:'“Just delete the names first, then paste it.”',why:'Account numbers, emails and order history still identify customers, and it’s still an unapproved tool.'},{t:'“Use ChatGPT on your phone instead, it’s more private.”',why:'A personal account is still outside the company. The data leaves either way.'}],
-  good:'“Stop. Our approved AI tools are Microsoft Copilot and our team Claude. Never paste customer or employee data into anything else.”',reply:'Closing the tab. I’ll draft them in Copilot instead.',done:'Copilot drafted the renewals. No customer data on random websites.',
-  lesson:'The approved AI tools are Microsoft Copilot (in your Microsoft 365 account) and the team Claude plan. The policy bans putting confidential company data or anyone’s personal information into any other AI platform.'},
+  good:'“Stop. Use only the AI tools IT approved. Never paste customer or employee data into anything else.”',reply:'Closing the tab. I’ll draft them in Copilot instead.',done:'Copilot drafted the renewals. No customer data on random websites.',
+  lesson:'The policy bans putting confidential company data or anyone’s personal information into any AI platform IT has not approved. Ask IT if you are not sure which tools are approved.'},
  {line:'Weird thing. I got a voicemail from Jordan in IT. Totally sounded like Jordan. Said there’s an emergency and I should text back the six-digit Okta code I get in a minute. Should I?',
   bad:[{t:'“It’s Jordan, so send the code.”',why:'AI can clone a voice from a short clip. IT will never ask for your Okta codes, whoever it sounds like.'},{t:'“Send it, but only this once.”',why:'Once is all it takes. That code lets someone else into your account.'}],
   good:'“Don’t send it. IT never asks for codes. Call Jordan on the number in the directory and report the voicemail.”',reply:'Calling the real Jordan now. That voice was creepy close.',done:'Jordan never called me. Someone cloned their voice. Reported it.',
@@ -105,11 +105,11 @@ const SC={
    {label:()=>G.v.visitor.label,npc:1,x:562,y:236,w:76,h:194,walk:520,show:()=>G.f.courier,act:()=>say(G.v.visitor.after)},
    {label:'Plant',x:360,y:228,w:72,h:162,walk:400,act:plantLobby},
    {label:'Northwind sign',x:396,y:118,w:262,h:56,walk:525,act:logoEgg},
-   {label:'Gas cylinders',x:700,y:294,w:66,h:138,walk:730,act:says('CO₂ and nitrogen: the fizz in a lot of the beer and soda poured across Ohio, Oklahoma, Idaho and Tennessee. Chained to the wall, as they should be.')},
+   {label:'Boxes',x:700,y:294,w:74,h:138,walk:730,act:says('Parts and fragile stock waiting for the next truck. Nothing a visitor needs to poke around in.')},
    {label:'Reception desk',x:400,y:312,w:252,h:118,walk:520,act:says('The front desk. Spotless, and unstaffed today.')},
    {label:'Lost and found tray',x:422,y:270,w:74,h:32,walk:460,act:tray},
    {label:'Reception computer',x:578,y:244,w:64,h:50,walk:610,port:'the reception computer',act:receptionPC},
-   {label:'Visitor log',x:554,y:276,w:66,h:24,walk:590,act:()=>inspect({title:'Visitor log',art:`<div class="paper"><b>VISITOR POLICY</b><p>All visitors sign in here, wear a visitor badge and wait for their Northwind contact.</p><p>Employees never badge in, or hold a door for, anyone they can’t vouch for. That includes inspectors, contractors and delivery drivers.</p><p class="hand">8:02 Lakeside Brewing, J. Pike<br>9:15 Copier repair</p></div>`,text:'The front desk sign-in book.'})},
+   {label:'Visitor log',x:554,y:276,w:66,h:24,walk:590,act:()=>inspect({title:'Visitor log',art:`<div class="paper"><b>VISITOR POLICY</b><p>All visitors sign in here, wear a visitor badge and wait for their Northwind contact.</p><p>Employees never badge in, or hold a door for, anyone they can’t vouch for. That includes inspectors, contractors and delivery drivers.</p><p class="hand">8:02 Lakeside Paper, J. Pike<br>9:15 Copier repair</p></div>`,text:'The front desk sign-in book.'})},
    {label:'Desk bell',x:622,y:280,w:34,h:22,walk:620,act:says('Ding! Nobody’s at reception. Everyone’s busy with the lockdown.')},
    {label:'Clock',x:736,y:76,w:48,h:48,walk:740,act:says('9:41. Same as every phone screenshot ever.')},
    {label:'Poster',x:688,y:160,w:80,h:112,walk:720,act:()=>inspect({title:'Poster: Report it',art:`<div class="paper"><b style="color:#f28726">REPORT IT</b><p>Suspicious email? Use the <b>Report</b> button in Outlook.</p><p>Clicked something? Tell IT right away.</p><p>Nobody gets in trouble for reporting.</p></div>`,text:'Pinned up by IT.'})},
@@ -147,7 +147,7 @@ const SC={
    usbHot('office'),
    {label:'Sam',npc:1,x:758,y:236,w:70,h:196,walk:730,act:sam}
   ]},
- breakroom:{name:'Break room',bg:()=>{const b=ART.breakroom.replace('HOUSTON · SUNNY',G.v.site.tv).replace('>78°<','>'+G.v.site.temp+'<');return withUsb('breakroom',b)},
+ breakroom:{name:'Break room',bg:()=>{const b=ART.breakroom.replace('CITY · SUNNY',G.v.site.tv).replace('>78°<','>'+G.v.site.temp+'<');return withUsb('breakroom',b)},
   actors:()=>[{x:650,svg:CAST.riley(),face:-1}],
   hot:[
    {label:'Office',exit:'l',x:0,y:200,w:56,h:230,walk:60,act:()=>go('office','r')},
