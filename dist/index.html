@@ -239,7 +239,7 @@ function tick(){if(k<segs.length){segs[k].classList.add('on');cn.textContent=k+1
 if(RM){segs.forEach(s=>s.classList.add('on'));cn.textContent=segs.length;cc.classList.add('done');ct.textContent=segs.length+' red flags in this one. Could you spot them all?'}
 else{timer=setTimeout(tick,1400);document.addEventListener('visibilitychange',()=>{clearTimeout(timer);if(!document.hidden)timer=setTimeout(tick,600)})}
 /* scroll reveals, and figures that count up once */
-const count=el=>{const to=+el.dataset.n;if(RM||!to){el.textContent=to;return}const t0=performance.now();const st=t=>{const p=Math.min(1,(t-t0)/1100);el.textContent=Math.round(to*(1-Math.pow(1-p,4)));if(p<1)requestAnimationFrame(st)};requestAnimationFrame(st)};
+const count=el=>{const to=+el.dataset.n,suf='%';if(RM||!to){el.textContent=to+suf;return}const t0=performance.now();const st=t=>{const p=Math.min(1,(t-t0)/1100);el.textContent=Math.round(to*(1-Math.pow(1-p,4)))+suf;if(p<1)requestAnimationFrame(st)};requestAnimationFrame(st)};
 const rvs=[...document.querySelectorAll('.rv')];
 if('IntersectionObserver' in window&&!RM){const io=new IntersectionObserver(es=>{es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target,sib=[...el.parentElement.children].filter(x=>x.classList.contains('rv'));el.style.transitionDelay=Math.min(sib.indexOf(el),4)*60+'ms';el.classList.add('in');const n=el.querySelector('[data-n]');if(n)count(n);io.unobserve(el)})},{threshold:.15,rootMargin:'0px 0px -40px 0px'});rvs.forEach(el=>io.observe(el))}
 else rvs.forEach(el=>el.classList.add('in'));
