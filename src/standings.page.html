@@ -1,0 +1,62 @@
+<!--META
+title=Monthly standings
+id=standings
+target=swa
+search=Monthly standings for the Phishers security awareness games: the top player of the month, department rankings and every player's points across the four games.
+-->
+<!--CSS-->
+.mhead{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px}
+.mpick{display:grid;gap:6px;font-size:14px;color:var(--mute);min-width:200px}
+.spot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:end;padding-bottom:22px;border-bottom:1px solid var(--line)}
+.spot .lbl{font:600 13px Figtree,sans-serif;color:var(--orangeInk);display:flex;align-items:center;gap:8px}
+.spot .lbl::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--orange)}
+.spot .who1{font:200 clamp(34px,5vw,52px)/1.05 Outfit,sans-serif;color:var(--blue);letter-spacing:-.02em;margin:8px 0 4px}
+.spot .dep{color:var(--mute)}
+.spot .tot{text-align:right}.spot .tot b{display:block;font:200 clamp(44px,6vw,64px)/1 Outfit,sans-serif;color:var(--blue);font-variant-numeric:tabular-nums}
+.spot .tot span{color:var(--mute);font-size:14px}
+.gbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px;grid-column:1/-1}
+.gbar div{font-size:13px;color:var(--mute)}
+.gbar i{display:block;height:6px;border-radius:3px;background:var(--sunk);margin-top:6px;overflow:hidden}
+.gbar i b{display:block;height:100%;background:var(--bluefill);transform-origin:left;animation:grow .7s var(--ease) both}
+table{width:100%;border-collapse:collapse;margin-top:18px;font-size:15px}
+th{text-align:left;font:600 13px Figtree,sans-serif;color:var(--mute);padding:8px 6px;border-bottom:1px solid var(--line2)}
+td{padding:10px 6px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+td.num,th.num{text-align:right}
+td .d{display:block;color:var(--mute);font-size:13px}
+tr.me td{background:color-mix(in srgb,var(--orange) 9%,transparent)}
+td.tot{font:300 20px Outfit,sans-serif;color:var(--blue)}
+@media(max-width:1000px){.hide-s{display:none}}
+.dept1{padding:16px 0 18px;border-bottom:1px solid var(--line)}
+.dept1 .who1{font:300 28px/1.1 Outfit,sans-serif;color:var(--blue);margin:6px 0 2px}
+.how{margin-top:24px;font-size:14px;color:var(--mute)}
+.how li{margin:5px 0}
+<!--BODY-->
+<main>
+ <div class="head mhead"><div><h1>Monthly standings</h1><p>Every game is worth up to 1,000 points a month, so the best possible total is 4,000. Your best result in each game counts.</p></div><label class="mpick">Month<select id="month"></select></label></div>
+ <div class="layout">
+  <section class="board flow" id="people"><p class="note">Loading…</p></section>
+  <aside class="side"><h2>Departments</h2><div id="depts"></div>
+   <ul class="how"><li>Department score is the average total of the people in it who played that month. Each person’s department comes from their Microsoft account.</li><li>Escape room: 45 seconds or faster is 1,000; five minutes or slower is 0.</li><li>Spot the phish: 1,500 game points or more is 1,000.</li><li>Security habits: game score out of 160, scaled to 1,000.</li><li>Phish of the month: share of red flags found, minus 50 per wrong mark.</li></ul>
+   <div class="who" id="who"></div></aside>
+ </div>
+</main>
+<!--JS-->
+const GN={escape:'Escape room',spot:'Spot the phish',habits:'Habits',potm:'Phish of the month'};
+const n0=v=>Number(v||0).toLocaleString('en-US');
+async function load(m){const P=$('#people'),D=$('#depts');
+ try{const s=await api('standings'+(m?'?month='+encodeURIComponent(m):''));
+  const sel=$('#month');const ms=[...new Set([s.current,...(s.months||[])])].sort().reverse();
+  sel.innerHTML=ms.map(x=>`<option value="${esc(x)}">${esc(monthName(x))}${x===s.current?' (so far)':''}</option>`).join('');sel.value=s.month;
+  const top=s.players[0],past=s.month!==s.current;
+  P.innerHTML=top?`<div class="spot"><div><div class="lbl">${past?'Phisher of the month':'Leading this month'}</div><div class="who1">${esc(top.name)}</div><div class="dep">${esc(top.dept)}</div></div><div class="tot"><b id="ttot">0</b><span>of 4,000 points</span></div>
+   <div class="gbar">${Object.keys(GN).map(g=>`<div>${GN[g]} <b style="color:var(--ink)">${n0(top.games[g])}</b><i><b style="width:${(top.games[g]||0)/10}%"></b></i></div>`).join('')}</div></div>
+   <table><thead><tr><th>#</th><th>Player</th>${Object.keys(GN).map(g=>`<th class="num hide-s">${GN[g]}</th>`).join('')}<th class="num">Total</th></tr></thead><tbody>
+   ${s.players.map(p=>`<tr class="${p.me?'me':''}"><td>${p.rank}</td><td>${esc(p.name)}<span class="d">${esc(p.dept)}</span></td>${Object.keys(GN).map(g=>`<td class="num hide-s">${p.games[g]==null?'·':n0(p.games[g])}</td>`).join('')}<td class="num tot">${n0(p.total)}</td></tr>`).join('')}</tbody></table>
+   <p class="note">${s.count} player${s.count===1?'':'s'} in ${esc(monthName(s.month))}.${s.mine&&s.mine.rank>25?` You’re number ${s.mine.rank} with ${n0(s.mine.total)} points.`:''}${s.count>25?' Top 25 shown.':''}</p>`
+   :`<p class="note">Nobody has played in ${esc(monthName(s.month))} yet. Scores from any of the four games show up here.</p>`;
+  if(top)countUp($('#ttot'),top.total,n0);
+  const t=s.teams||[],mx=(t[0]&&t[0].avg)||1;
+  D.innerHTML=t.length?`<div class="dept1"><div class="lbl tag">${past?'Top department':'Leading department'}</div><div class="who1">${esc(t[0].dept)}</div><span class="note">${n0(t[0].avg)} average from ${t[0].players} player${t[0].players===1?'':'s'}</span></div>`+t.map(x=>`<div class="tm"><span>${esc(x.dept)}</span><i style="width:${Math.max(4,x.avg/mx*100)}%"></i><b>${n0(x.avg)}</b></div>`).join(''):'<p class="note">No department scores yet.</p>'}
+ catch(e){P.innerHTML=`<p class="note">${esc(e.message)}</p>`}}
+$('#month').onchange=e=>load(e.target.value);
+(async()=>{try{PH.me=await api('me');whoDraw()}catch(e){}load()})();

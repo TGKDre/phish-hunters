@@ -1,0 +1,54 @@
+<!--META
+title=Security habits
+id=habits
+search=A 60-second true-or-false lightning round on everyday workplace security habits: passwords, MFA prompts, locking your screen, updates, Wi-Fi, AI tools and reporting. Every answer is explained at the end and scores post to a shared leaderboard. Clean white design with a large statement card and a countdown ring.
+-->
+<!--CSS-->
+.stage{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(16px,3vw,32px);align-items:center}
+@media(max-width:520px){.stage{grid-template-columns:minmax(0,1fr)}.ring{justify-self:start}}
+.ring{position:relative;width:clamp(110px,16vw,150px);aspect-ratio:1}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .t{position:absolute;inset:0;display:grid;place-items:center;font:200 clamp(38px,5vw,50px) Outfit,sans-serif;color:var(--blue);font-variant-numeric:tabular-nums}
+.stmt{font:300 clamp(24px,3.2vw,32px)/1.25 Outfit,sans-serif;color:var(--ink);letter-spacing:-.01em;margin:0}
+.count{color:var(--mute);font-size:14px;margin-bottom:8px}
+.tf{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:24px}
+.tf .btn{font-size:20px;min-height:64px;border-radius:10px}
+.dots{display:flex;gap:6px;margin-top:20px;flex-wrap:wrap}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.dots i{transition:background-color .2s var(--ease)}.dots i.y{background:var(--teal)}.dots i.n{background:var(--coral)}
+.dots i.last{animation:dotpop .35s cubic-bezier(.34,1.56,.64,1)}
+#ringc{transition:stroke-dashoffset 1s linear,stroke .3s var(--ease)}
+.ring.low #ringc{stroke:var(--coral)}.ring.low .t{color:var(--coral)}
+.stmt.in{animation:swapin .24s var(--ease)}
+@keyframes swapin{from{opacity:0;transform:translateY(8px);filter:blur(2px)}to{opacity:1;transform:none;filter:none}}
+@keyframes dotpop{from{transform:scale(.5)}to{transform:none}}
+<!--BODY-->
+<main>
+ <div class="head"><div><h1>Security habits</h1><p>Ten true-or-false statements, sixty seconds. These are the everyday habits that keep your account, your laptop and our customers’ data safe.</p></div></div>
+ <div class="layout">
+  <section class="board flow" id="habits"></section>
+  <aside class="side"><h2>Habit champions</h2><ol class="lb" id="b-habits"></ol><p class="note" id="n-habits"></p><!--SWA--><div class="teams" id="teams"></div><!--/SWA--><div class="who" id="who"></div></aside>
+ </div>
+</main>
+<!--JS-->
+{{FILE:habits.js}}
+const HB={st:'intro',q:[],i:0,ok:0,left:60,tick:null,log:[]};
+const R=2*Math.PI*44;
+function ring(){const g=document.querySelector('.ring');if(g)g.classList.toggle('low',HB.left<=10);const r=$('#ringc');if(r)r.setAttribute('stroke-dashoffset',(R*(1-Math.max(0,HB.left)/60)).toFixed(1));const t=$('#hclk');if(t)t.textContent=Math.max(0,HB.left)}
+function hEnd(){if(HB.st!=='play')return;clearInterval(HB.tick);HB.st='done';HB.left=Math.max(0,HB.left);HB.score=HB.ok*10+Math.round(HB.left*HB.ok/10);lbSave('habits',{s:HB.score,right:HB.ok});habits()}
+function habits(){const el=$('#habits');
+ if(HB.st==='intro'){const pb=LS.get('ph-habits',null);
+  el.innerHTML=`<div class="intro"><h2>Quick, true or false?</h2><ul><li>Ten statements drawn from twenty everyday habits.</li><li>Each right answer scores 10. Seconds left over become bonus points, scaled by how many you got right.</li><li>Every answer is explained at the end.${pb?` Your best is <b>${pb.s} points</b>.`:''}</li></ul><div class="row"><button class="btn" id="hgo">Start the clock</button></div></div>`;
+  $('#hgo').onclick=()=>{Object.assign(HB,{st:'play',q:shuffle(HABITS).slice(0,10),i:0,ok:0,left:60,log:[]});clearInterval(HB.tick);HB.tick=setInterval(()=>{HB.left--;ring();if(HB.left<=0)hEnd()},1000);habits()};return}
+ if(HB.st==='done'){const miss=HB.q.slice(HB.log.length);
+  el.innerHTML=`<h2>Your score</h2><div class="score" id="fin">0</div><div class="intro"><p>${HB.ok} of 10 right${HB.left?`, with ${HB.left} seconds to spare`:', and the clock ran out'}. Your score is posted if it beats your best.</p></div><ul class="flags">${HB.log.map(l=>`<li><span class="${l.ok?'ok':'no'}">${l.ok?'Right':'Wrong'}</span> “${esc(l.q[0])}” ${l.q[1]?'True.':'False.'} ${esc(l.q[2])}</li>`).join('')}${miss.map(q=>`<li><span class="no">Not answered</span> “${esc(q[0])}” ${q[1]?'True.':'False.'} ${esc(q[2])}</li>`).join('')}</ul><div class="row"><button class="btn" id="hag">Play again</button></div>`;
+  $('#hag').onclick=()=>{HB.st='intro';habits()};countUp($('#fin'),HB.score,v=>v+' pts');burst($('#fin'));return}
+ const q=HB.q[HB.i];
+ if(!$('#ringc')){el.innerHTML=`<div class="stage"><div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--sunk)" stroke-width="8"/><circle id="ringc" cx="50" cy="50" r="44" fill="none" stroke="var(--orange)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${R.toFixed(1)}" stroke-dashoffset="0"/></svg><div class="t" id="hclk" aria-label="Seconds left">${HB.left}</div></div><div><div class="count" id="hcount"></div><p class="stmt" id="hstmt" aria-live="polite"></p></div></div><div class="tf"><button class="btn" data-v="1">True</button><button class="btn alt" data-v="0">False</button></div><div class="dots" id="hdots">${HB.q.map(()=>'<i></i>').join('')}</div>`;
+  el.querySelectorAll('.tf button').forEach(b=>b.onclick=()=>{if(HB.st!=='play')return;const cur=HB.q[HB.i],ok=+b.dataset.v===cur[1];if(ok)HB.ok++;HB.log.push({q:cur,ok});
+   const d=$('#hdots').children[HB.i];d.className=(ok?'y':'n')+' last';HB.i++;if(HB.i>=HB.q.length)hEnd();else habits()})}
+ $('#hcount').textContent=`Statement ${HB.i+1} of 10 · ${HB.ok} right so far`;
+ const st=$('#hstmt');st.textContent=q[0];st.classList.remove('in');void st.offsetWidth;st.classList.add('in');
+ ring()}
+habits();
+lbConnect({habits:{el:'#b-habits',note:'#n-habits',val:r=>r.s+' pts',sort:(a,b)=>b.s-a.s||a.at-b.at,better:(a,b)=>a.s>b.s}});

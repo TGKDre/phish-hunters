@@ -1,0 +1,39 @@
+<!--META
+title=Spot the phish
+id=spot
+search=A spot-the-phish training game. Players read realistic work emails, click every suspicious phrase, then call each email phish or legit; each answer reveals the red flags with explanations. Scores and department averages post to a shared leaderboard. Clean white design with a realistic email card and orange highlights.
+-->
+<!--CSS-->
+.prog{display:flex;gap:6px;margin:16px 0 0}
+.prog i{flex:1;height:6px;border-radius:3px;background:var(--line);position:relative;overflow:hidden}
+.prog i::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--bluefill);transform:scaleX(0);transform-origin:left}
+.prog i.d::after{transform:none}.prog i.c::after{transform:none;background:var(--orange);animation:grow .45s var(--ease) both}
+.call{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.call .btn{flex:1 1 12em}
+.hint{color:var(--mute);font-size:14px;margin:14px 0 0}
+<!--BODY-->
+<main>
+ <div class="head"><div><h1>Spot the phish</h1><p>Eight work emails. Click every phrase that looks wrong, then make the call. Each one is modelled on phishing that has really reached a workplace.</p></div></div>
+ <div class="layout">
+  <section class="board flow" id="spot"></section>
+  <aside class="side"><h2>Top phish spotters</h2><ol class="lb" id="b-spot"></ol><div class="teams" id="teams"></div><p class="note" id="n-spot"></p><div class="who" id="who"></div></aside>
+ </div>
+</main>
+<!--JS-->
+{{FILE:mails.js}}
+const SP={st:'intro',i:0,pts:0,t0:0,right:0,tick:null,S:[],mails:[]};
+const pickMails=()=>{let m;do{m=shuffle(MAILS).slice(0,8)}while(m.filter(x=>!x.phish).length<2);return m};
+function spot(){const el=$('#spot');
+ if(SP.st==='intro'){const pb=LS.get('ph-spot',null);
+  el.innerHTML=`<div class="intro"><h2>How sharp is your eye?</h2><ul><li>A right call scores 100. Each red flag you mark scores 25, and each wrong mark costs 10.</li><li>Finish fast for up to 120 bonus points. The bonus shrinks with every wrong call, so read carefully.</li><li>Eight emails are drawn from twelve each round. Not all of them are phish.${pb?` Your best is <b>${pb.s} points</b>.`:''}</li></ul><p class="note">Sample emails written for this training. The people and companies in them are made up.</p><div class="row"><button class="btn" id="sgo">Start</button></div></div>`;
+  $('#sgo').onclick=()=>{Object.assign(SP,{st:'play',i:0,pts:0,right:0,t0:Date.now(),mails:pickMails(),res:[]});clearInterval(SP.tick);SP.tick=setInterval(()=>{const c=$('#sclk');if(c)c.textContent=fmt((Date.now()-SP.t0)/1000)},500);spot()};return}
+ if(SP.st==='done'){el.innerHTML=`<h2>Your score</h2><div class="score" id="fin">0</div><div class="intro"><p>You got ${SP.right} of ${SP.mails.length} right in ${fmt(SP.secs)}, plus a speed bonus of ${SP.bonus}. Your score is posted if it beats your best.</p><div class="row"><button class="btn" id="sag">Play again</button></div></div>`;$('#sag').onclick=()=>{SP.st='intro';spot()};countUp($('#fin'),SP.final,v=>v+' pts');burst($('#fin'));return}
+ const m=SP.mails[SP.i];SP.S=[];
+ el.innerHTML=`<div class="hud"><span>Email<b>${SP.i+1} of ${SP.mails.length}</b></span><span>Score<b>${SP.pts}</b></span><span>Time<b id="sclk">${fmt((Date.now()-SP.t0)/1000)}</b></span></div><div class="prog">${SP.mails.map((x,k)=>`<i class="${k<SP.i?'d':k===SP.i?'c':''}"></i>`).join('')}</div><div id="box">${mailHTML(m,SP.S)}</div><p class="hint" id="hint">Click anything suspicious, then decide.</p><div class="call" id="ans"><button class="btn" data-v="1">Report as phish</button><button class="btn alt" data-v="0">Looks legit</button></div><div id="sfb"></div>`;
+ bindSegs($('#box'),()=>{$('#hint').textContent=$('#box').querySelectorAll('.seg.on').length+' marked. Click again to unmark.'});
+ $('#ans').querySelectorAll('button').forEach(b=>b.onclick=()=>{const ok=+b.dataset.v===m.phish,g=grade($('#box'),SP.S);
+  const pts=(ok?100:0)+g.found*25-g.wrong*10;SP.pts+=pts;if(ok)SP.right++;$('#ans').remove();$('#hint').remove();const last=SP.i===SP.mails.length-1;
+  $('#sfb').innerHTML=`<div class="fb ${ok?'':'no'}"><b>${ok?'Correct.':'Not quite.'}</b> This one ${m.phish?'is a phish':'is legitimate'}. ${pts>=0?'+':''}${pts} points.${m.phish?flagList(g.list):` A normal sender, no pressure, and no request for passwords or money.${g.wrong?' Nothing in it was a red flag.':''}`}</div><div class="row"><button class="btn" id="snx">${last?'See my score':'Next email'}</button></div>`;
+  $('#snx').onclick=()=>{if(last){clearInterval(SP.tick);SP.secs=Math.round((Date.now()-SP.t0)/1000);SP.bonus=Math.round(Math.max(0,Math.min(120,(360-SP.secs)/2))*SP.right/SP.mails.length);SP.final=Math.max(0,SP.pts+SP.bonus);SP.st='done';lbSave('spot',{s:SP.final,right:SP.right})}else SP.i++;spot()};$('#snx').focus()})}
+spot();
+lbConnect({spot:{el:'#b-spot',note:'#n-spot',teams:'#teams',val:r=>r.s+' pts',sort:(a,b)=>b.s-a.s||a.at-b.at,better:(a,b)=>a.s>b.s}});

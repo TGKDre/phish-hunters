@@ -1,0 +1,59 @@
+<!--META
+title=Phish of the month
+id=potm
+search=A monthly phishing challenge built from a real phish that reached the company, with names removed. Players get one try to mark every red flag; the most flags found tops the month's shared leaderboard. Page editors can paste in next month's phish. Clean white design with a realistic email card.
+-->
+<!--CSS-->
+.month{font:200 clamp(44px,7vw,64px)/1 Outfit,sans-serif;color:var(--blue)}
+.why{color:var(--mute);max-width:62ch;margin:10px 0 0}
+.ed{display:grid;gap:6px;margin-top:12px}
+.ed label{font-weight:600;font-size:14px;margin-top:8px}
+textarea{font-size:15px;line-height:1.5;resize:vertical}
+details.board{margin-top:22px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:600;color:var(--blue)}
+summary span{font-weight:400;color:var(--mute);font-size:14px}
+.lesson{margin-top:14px;padding:14px 16px;border-radius:8px;background:var(--sunk);border:1px solid var(--line);animation:rise .3s var(--ease) .15s both}
+details.board summary{transition:color .15s var(--ease)}
+<!--BODY-->
+<main>
+ <div class="head"><div><h1>Phish of the month</h1><p>A real phish that reached a company, with names and links removed. Find every red flag. You get one try, and the most flags found tops this month’s board.</p></div></div>
+ <div class="layout">
+  <div>
+   <section class="board flow" id="potm"></section>
+   <details class="board" id="ped" hidden><summary>Update the phish of the month <span>Only Phishers admins see this</span></summary>
+    <p class="note">Paste a phish Mimecast caught, with real names, links and phone numbers removed. Wrap each red flag as [[the phrase|why it’s a red flag]]. Saving shows it to everyone and starts a fresh board for the month you enter.</p>
+    <form id="pform" class="ed">
+     <label for="e-month">Month</label><input id="e-month" placeholder="January 2027">
+     <label for="e-note">Where it came from (one line)</label><input id="e-note" placeholder="Caught by Mimecast in January. Names and details changed.">
+     <label for="e-from">From line</label><input id="e-from">
+     <label for="e-subj">Subject</label><input id="e-subj">
+     <label for="e-body">Body, one paragraph per line</label><textarea id="e-body" rows="9"></textarea>
+     <label for="e-lesson">The lesson, in one sentence</label><input id="e-lesson">
+     <div class="row"><button class="btn" type="submit">Save and show to everyone</button><span class="note" id="e-msg" style="margin:0"></span></div>
+    </form>
+   </details>
+  </div>
+  <aside class="side"><h2 id="potm-h">This month’s hunters</h2><ol class="lb" id="b-potm"></ol><p class="note" id="n-potm"></p><!--SWA--><div class="teams" id="teams"></div><!--/SWA--><div class="who" id="who"></div></aside>
+ </div>
+</main>
+<!--JS-->
+{{FILE:potm.js}}
+function potmStart(){const el=$('#potm');$('#potm-h').textContent=P.month+' hunters';const S=[];const done=LS.get('ph-potm-done',null);const sub=done&&done.month===P.month;
+ el.innerHTML=`<div class="month">${esc(P.month)}</div><p class="why">${esc(P.note||'A real phish that reached a company, with names and links removed.')}</p><div id="pbox">${mailHTML(P,S)}</div><div class="row" id="pans"><button class="btn" id="psub">Submit my flags</button><span class="note" id="pcount" style="margin:0">Click every phrase that looks suspicious.</span></div><div id="pfb"></div>`;
+ const box=$('#pbox');bindSegs(box,()=>{$('#pcount').textContent=box.querySelectorAll('.seg.on').length+' marked. Click again to unmark.'});
+ const finish=g=>{$('#pans').remove();$('#pfb').innerHTML=`<div class="fb"><b>You found ${g.found} of ${g.total} red flags${g.wrong?`, with ${g.wrong} wrong mark${g.wrong>1?'s':''}`:''}.</b>${flagList(g.list)}</div>${P.lesson?`<div class="lesson"><b>The lesson.</b> ${esc(P.lesson)}</div>`:''}`};
+ if(sub){box.querySelectorAll('.seg').forEach(n=>{if((done.on||[]).includes(+n.dataset.i))n.classList.add('on')});finish(grade(box,S));return}
+ $('#psub').onclick=()=>{const on=[...box.querySelectorAll('.seg.on')].map(n=>+n.dataset.i);const g=grade(box,S);LS.set('ph-potm-done',{month:P.month,on});finish(g);burst($('#pfb .fb b'));lbSave('potmEntries',{month:P.month,found:g.found,total:g.total,wrong:g.wrong})};
+ if(PH.cfg.potmEntries)lbDraw('potmEntries')}
+function editor(){const pe=$('#ped');pe.hidden=false;
+ pe.addEventListener('toggle',()=>{if(!pe.open)return;$('#e-month').value=P.month;$('#e-note').value=P.note||'';$('#e-from').value=P.from;$('#e-subj').value=P.subj;$('#e-body').value=P.body.join('\n');$('#e-lesson').value=P.lesson||''});
+ $('#pform').onsubmit=async e=>{e.preventDefault();const msg=$('#e-msg');
+  const d={month:$('#e-month').value.trim(),note:$('#e-note').value.trim(),from:$('#e-from').value.trim(),subj:$('#e-subj').value.trim(),body:$('#e-body').value.split('\n').map(x=>x.trim()).filter(Boolean),lesson:$('#e-lesson').value.trim(),at:Date.now()};
+  const n=[d.from,d.subj,...d.body].join(' ').match(/\[\[.+?\|.+?\]\]/g)||[];
+  if(!d.month||!d.from||!d.subj||!d.body.length){msg.textContent='Fill in the month, from line, subject and body.';return}
+  if(n.length<2){msg.textContent='Mark at least two red flags with [[phrase|why]].';return}
+  msg.textContent='Saving…';try{await PH.potmSave(d);msg.textContent=`Saved, with ${n.length} red flags. Everyone now sees the ${d.month} phish.`}catch(err){msg.textContent='Could not save. Only page editors can update the phish.'}}}
+potmStart();
+lbConnect({potmEntries:{el:'#b-potm',note:'#n-potm',val:r=>r.found+' of '+r.total,sort:(a,b)=>b.found-a.found||a.wrong-b.wrong||a.at-b.at,better:(a,b)=>a.month!==b.month,filter:r=>r.month===P.month}},async ph=>{
+ ph.potmWatch(d=>{if(d&&typeof d.month==='string'&&typeof d.from==='string'&&typeof d.subj==='string'&&Array.isArray(d.body)){P={...d,body:d.body.map(String)};potmStart()}});
+ if(await ph.canEdit())editor()});
